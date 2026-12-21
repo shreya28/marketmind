@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Class-based dark mode (next-themes sets .dark on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   MarketMind design tokens
+   Light: warm ivory canvas, white surfaces, deep navy ink, muted teal + sage.
+   Dark:  deep navy canvas (not near-black), same hues lifted for contrast.
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --surface-2: #fbfaf6;
+  --surface-sunken: #efece4;
+  --ink: #15233b;
+  --ink-2: #44516a;
+  --muted: #6b7587;
+  --border: #e4dfd3;
+  --border-strong: #d3ccbd;
+  --primary: #2e6e68;
+  --primary-hover: #255a55;
+  --primary-ink: #ffffff;
+  --primary-soft: #e4efed;
+  --sage: #8da68c;
+  --sage-soft: #ecf1ea;
+  --ochre: #a87a24;
+  --ochre-soft: #f6eedc;
+  --rose: #a8726e;
+  --danger: #b4453a;
+  --danger-soft: #f8e7e4;
+  --success: #2f7a56;
+  --success-soft: #e3f1e8;
+  --warning: #8f6310;
+  --warning-soft: #f7efd9;
+  --focus: #2e6e68;
+  --shadow-sm: 0 1px 2px rgba(21, 35, 59, 0.05);
+  --shadow-md: 0 1px 2px rgba(21, 35, 59, 0.04), 0 6px 18px -6px rgba(21, 35, 59, 0.12);
+  --shadow-lg: 0 2px 4px rgba(21, 35, 59, 0.05), 0 22px 48px -18px rgba(21, 35, 59, 0.28);
+  --chart-1: #2e6e68;
+  --chart-2: #15233b;
+  --chart-3: #8da68c;
+  --chart-4: #c3973f;
+  --chart-5: #6c7fa5;
+  --chart-6: #a8726e;
+  --chart-7: #4f9c93;
+  --chart-8: #9aa5b8;
+  --chart-grid: #ebe7dd;
+}
+
+.dark {
+  --bg: #0e1626;
+  --surface: #142036;
+  --surface-2: #17243d;
+  --surface-sunken: #0b1220;
+  --ink: #e6ebf2;
+  --ink-2: #b4bfcf;
+  --muted: #8b97aa;
+  --border: #243150;
+  --border-strong: #31406a;
+  --primary: #5fb0a6;
+  --primary-hover: #74c1b7;
+  --primary-ink: #0d1a1a;
+  --primary-soft: #18363a;
+  --sage: #9cb79b;
+  --sage-soft: #1d2f2b;
+  --ochre: #d9ae5b;
+  --ochre-soft: #33291a;
+  --rose: #c99591;
+  --danger: #e2786c;
+  --danger-soft: #3a1f22;
+  --success: #6bc296;
+  --success-soft: #16332a;
+  --warning: #e0b25a;
+  --warning-soft: #352b17;
+  --focus: #74c1b7;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 24px 56px -16px rgba(0, 0, 0, 0.65);
+  --chart-1: #5fb0a6;
+  --chart-2: #a9b9d6;
+  --chart-3: #9cb79b;
+  --chart-4: #d9ae5b;
+  --chart-5: #8ea0c8;
+  --chart-6: #c99591;
+  --chart-7: #7cc8be;
+  --chart-8: #6b7891;
+  --chart-grid: #22304b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-ochre: var(--ochre);
+  --color-ochre-soft: var(--ochre-soft);
+  --color-rose: var(--rose);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --font-sans: var(--font-sans-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif-display), ui-serif, Georgia, serif;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular figures wherever numbers line up. */
+.tabular { font-variant-numeric: tabular-nums lining-nums; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--primary-soft); color: var(--ink); }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-2) 40%, var(--surface-sunken) 80%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Quiet topographic motif, used sparingly (brand mark, sign-in, empty states). */
+.contours {
+  background-image: repeating-radial-gradient(circle at 85% 20%, transparent 0 22px,
+      color-mix(in srgb, var(--primary) 14%, transparent) 22px 23px);
+}
+
+.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-popup-content {
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

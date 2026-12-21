@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.ttf binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.joblib binary

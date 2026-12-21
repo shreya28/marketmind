@@ -1,0 +1,52 @@
+# MarketMind Intelligence — local stack.
+#   docker compose up -d db            # database only (for local dev with venv + npm)
+#   docker compose --profile app up -d # full stack: db + api + web
+name: marketmind
+
+services:
+  db:
+    build: ./infra/db
+    image: marketmind-db:local
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-marketmind}
+      POSTGRES_USER: ${POSTGRES_USER:-marketmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5452}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-marketmind} -d ${POSTGRES_DB:-marketmind}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    profiles: ["app"]
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-marketmind}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-marketmind}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8030:8030"
+    volumes:
+      - api-storage:/app/storage
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      args:
+        API_INTERNAL_URL: http://api:8030
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:3030:3030"
+
+volumes:
+  db-data:
+  api-storage:

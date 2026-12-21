@@ -1,0 +1,235 @@
+"use client";
+
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import { ContourLayer, HeatmapLayer, HexagonLayer } from "@deck.gl/aggregation-layers";
+import type { Layer, PickingInfo } from "@deck.gl/core";
+import { PolygonLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { MapboxOverlay } from "@deck.gl/mapbox";
+import * as maplibregl from "maplibre-gl";
+import { useTheme } from "next-themes";
+import * as React from "react";
+
+import { industryColour } from "@/components/map/styles";
+import { useMapLibre } from "@/components/map/use-maplibre";
+import type { MapPoint } from "@/lib/types";
+
+export type LayerMode = "contours" | "points" | "heat" | "hex" | "gaps" | "clusters";
+
+export interface GapCell { lat: number; lon: number; activity: number; target: number }
+export interface Cluster { cid: number; size: number; lat: number; lon: number; dominant_category: string; dominant_label: string }
+
+export interface MapHandle { flyTo: (lon: number, lat: number, zoom?: number) => void; resize: () => void }
+
+const BUILDINGS_ID = "mm-3d-buildings";
+
+function addBuildings(map: maplibregl.Map, dark: boolean) {
+  if (map.getLayer(BUILDINGS_ID) || !map.getSource("openmaptiles")) return;
+  map.addLayer({
+    id: BUILDINGS_ID,
+    type: "fill-extrusion",
+    source: "openmaptiles",
+    "source-layer": "building",
+    minzoom: 13,
+    paint: {
+      "fill-extrusion-color": dark ? "#2a3a5a" : "#d9d3c4",
+      "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+      "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+      "fill-extrusion-opacity": 0.85,
+    },
+  });
+}
+
+export const GeoMap = React.forwardRef<MapHandle, {
+  center: [number, number];
+  points: MapPoint[];
+  mode: LayerMode;
+  threeD: boolean;
+  gaps: GapCell[];
+  gapCellM: number;
+  clusters: Cluster[];
+  site: { lat: number; lon: number } | null;
+  rings: number[];
+  highlightIds: Set<number>;
+  pins: { lat: number; lon: number; label: string }[];
+  picking: boolean;
+  onPick: (lat: number, lon: number) => void;
+  onSelectPoint: (p: MapPoint) => void;
+}>(function GeoMap(props, ref) {
+  const container = React.useRef<HTMLDivElement>(null);
+  const { map } = useMapLibre(container, { center: props.center, zoom: 10.6, pitch: props.threeD ? 52 : 0, bearing: props.threeD ? -18 : 0 });
+  const [overlay, setOverlay] = React.useState<MapboxOverlay | null>(null);
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  const latest = React.useRef(props);
+  React.useEffect(() => { latest.current = props; });
+
+  React.useImperativeHandle(ref, () => ({
+    flyTo: (lon, lat, zoom = 14.5) => map?.flyTo({ center: [lon, lat], zoom, essential: true }),
+    resize: () => map?.resize(),
+  }), [map]);
+
+  // deck.gl overlay + navigation controls, once per map instance.
+  React.useEffect(() => {
+    if (!map) return;
+    const o = new MapboxOverlay({ interleaved: false, layers: [] });
+    map.addControl(o);
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+    setOverlay(o);
+    return () => {
+      setOverlay(null);
+      try { map.removeControl(o); } catch { /* map already removed */ }
+    };
+  }, [map]);
+
+  // 3D buildings follow the toggle and survive basemap (theme) swaps.
+  React.useEffect(() => {
+    if (!map) return;
+    const sync = () => {
+      if (latest.current.threeD) addBuildings(map, dark);
+      else if (map.getLayer(BUILDINGS_ID)) map.removeLayer(BUILDINGS_ID);
+    };
+    if (map.isStyleLoaded()) sync();
+    map.on("style.load", sync);
+    map.easeTo({ pitch: props.threeD ? 52 : 0, bearing: props.threeD ? -18 : 0, duration: 900 });
+    return () => { map.off("style.load", sync); };
+  }, [map, props.threeD, dark]);
+
+  // Map clicks for site analysis.
+  React.useEffect(() => {
+    if (!map) return;
+    map.getCanvas().style.cursor = props.picking ? "crosshair" : "";
+    const click = (e: maplibregl.MapMouseEvent) => {
+      if (latest.current.picking) latest.current.onPick(+e.lngLat.lat.toFixed(6), +e.lngLat.lng.toFixed(6));
+    };
+    map.on("click", click);
+    return () => { map.off("click", click); };
+  }, [map, props.picking]);
+
+  const layers = React.useMemo(() => {
+    const L: Layer[] = [];
+    const pts = props.points;
+    const pos = (d: MapPoint) => [d.longitude, d.latitude] as [number, number];
+    const teal: [number, number, number] = dark ? [95, 176, 166] : [46, 110, 104];
+    const ink: [number, number, number] = dark ? [230, 235, 242] : [21, 35, 59];
+
+    if (props.mode === "contours") {
+      L.push(new ContourLayer<MapPoint>({
+        id: "contours", data: pts, getPosition: pos, cellSize: 700, aggregation: "SUM", getWeight: 1, gpuAggregation: false,
+        contours: [
+          { threshold: [2, 1000], color: [...teal, 26] },
+          { threshold: [6, 1000], color: [...teal, 34] },
+          { threshold: [15, 1000], color: [...teal, 46] },
+          { threshold: 2, color: [...teal, 150], strokeWidth: 1.5 },
+          { threshold: 6, color: [...teal, 210], strokeWidth: 2 },
+          { threshold: 15, color: [...ink, 220], strokeWidth: 2.5 },
+          { threshold: 30, color: [...ink, 255], strokeWidth: 3 },
+        ],
+      }));
+    }
+    if (props.mode === "heat") {
+      L.push(new HeatmapLayer<MapPoint>({
+        id: "heat", data: pts, getPosition: pos, radiusPixels: 42, intensity: 1.1, threshold: 0.04,
+        colorRange: dark
+          ? [[24, 54, 58], [46, 110, 104], [95, 176, 166], [156, 183, 155], [217, 174, 91], [240, 215, 150]]
+          : [[228, 239, 237], [170, 205, 196], [95, 160, 150], [46, 110, 104], [195, 151, 63], [168, 114, 110]],
+      }));
+    }
+    if (props.mode === "hex") {
+      L.push(new HexagonLayer<MapPoint>({
+        id: "hex", data: pts, getPosition: pos, radius: 450, extruded: props.threeD, elevationScale: 18, coverage: 0.88,
+        pickable: true, upperPercentile: 99,
+        colorRange: [[236, 241, 234], [190, 210, 188], [141, 166, 140], [79, 156, 147], [46, 110, 104], [21, 35, 59]],
+        material: { ambient: 0.6, diffuse: 0.5, shininess: 20 },
+      }));
+    }
+    if (props.mode === "gaps") {
+      const half = props.gapCellM / 2 / 111320;
+      L.push(new PolygonLayer<GapCell>({
+        id: "gaps", data: props.gaps, pickable: true, stroked: true, filled: true, extruded: props.threeD,
+        getPolygon: (g) => [[g.lon - half, g.lat - half * Math.cos((g.lat * Math.PI) / 180)], [g.lon + half, g.lat - half * Math.cos((g.lat * Math.PI) / 180)],
+          [g.lon + half, g.lat + half * Math.cos((g.lat * Math.PI) / 180)], [g.lon - half, g.lat + half * Math.cos((g.lat * Math.PI) / 180)]],
+        getFillColor: (g) => [195, 151, 63, Math.min(200, 60 + g.activity * 8)],
+        getLineColor: [168, 122, 36, 230], lineWidthMinPixels: 1.5,
+        getElevation: (g) => g.activity * 40,
+      }));
+    }
+    if (props.mode === "clusters") {
+      L.push(new ScatterplotLayer<Cluster>({
+        id: "clusters", data: props.clusters, pickable: true, getPosition: (c) => [c.lon, c.lat],
+        getRadius: (c) => 120 + Math.sqrt(c.size) * 70, radiusUnits: "meters", stroked: true,
+        getFillColor: [...teal, 60], getLineColor: [...teal, 230], lineWidthMinPixels: 2,
+      }));
+    }
+    // Individual businesses sit on top in every mode except heat/hex, where they would hide the aggregate.
+    if (props.mode !== "heat" && props.mode !== "hex") {
+      L.push(new ScatterplotLayer<MapPoint>({
+        id: "points", data: pts, pickable: true, getPosition: pos,
+        getRadius: (d) => (props.highlightIds.has(d.id) ? 7 : 4), radiusUnits: "pixels", radiusMinPixels: 2.5,
+        getFillColor: (d) => [...industryColour(d.industry), props.highlightIds.size && !props.highlightIds.has(d.id) ? 110 : 235],
+        stroked: true, getLineColor: dark ? [14, 22, 38, 255] : [255, 255, 255, 255], lineWidthMinPixels: 1,
+        updateTriggers: { getRadius: [props.highlightIds], getFillColor: [props.highlightIds, dark] },
+      }));
+    }
+    if (props.site) {
+      L.push(new ScatterplotLayer<number>({
+        id: "rings", data: props.rings, getPosition: () => [props.site!.lon, props.site!.lat], getRadius: (r) => r, radiusUnits: "meters",
+        stroked: true, filled: true, getFillColor: [...teal, 14], getLineColor: [...ink, 170], lineWidthMinPixels: 1.4,
+        updateTriggers: { getPosition: [props.site] },
+      }));
+      L.push(new ScatterplotLayer({
+        id: "site", data: [props.site], getPosition: (s: { lon: number; lat: number }) => [s.lon, s.lat], getRadius: 9, radiusUnits: "pixels",
+        getFillColor: [...ink, 255], stroked: true, getLineColor: [255, 255, 255, 255], lineWidthMinPixels: 3,
+      }));
+    }
+    if (props.pins.length) {
+      L.push(new ScatterplotLayer({
+        id: "pins", data: props.pins, getPosition: (p: { lon: number; lat: number }) => [p.lon, p.lat], getRadius: 7, radiusUnits: "pixels",
+        getFillColor: [195, 151, 63, 255], stroked: true, getLineColor: [255, 255, 255, 255], lineWidthMinPixels: 2,
+      }));
+    }
+    return L;
+  }, [props.points, props.mode, props.threeD, props.gaps, props.gapCellM, props.clusters, props.site, props.rings, props.highlightIds, props.pins, dark]);
+
+  React.useEffect(() => {
+    overlay?.setProps({
+      layers,
+      getTooltip: ({ object, layer }: PickingInfo) => {
+        if (!object || !layer) return null;
+        const style = { background: dark ? "#142036" : "#ffffff", color: dark ? "#e6ebf2" : "#15233b", border: `1px solid ${dark ? "#243150" : "#e4dfd3"}`, borderRadius: "10px", fontSize: "12.5px", padding: "8px 10px", fontFamily: "var(--font-sans)", boxShadow: "0 8px 24px rgba(21,35,59,.12)" };
+        if (layer.id === "points") {
+          const p = object as MapPoint;
+          return { html: `<strong>${escapeHtml(p.name)}</strong><br/>${escapeHtml(p.category_label)}${p.locality ? `, ${escapeHtml(p.locality)}` : ""}<br/><span style="opacity:.7">${p.verification_status.replace("_", " ")}${p.is_demo ? ", demo record" : ""}</span>`, style };
+        }
+        if (layer.id === "hex") {
+          const n = (object as { count?: number; points?: unknown[] }).count ?? (object as { points?: unknown[] }).points?.length ?? 0;
+          return { html: `<strong>${n}</strong> businesses in this 450 m hexagon`, style };
+        }
+        if (layer.id === "gaps") {
+          const g = object as GapCell;
+          return { html: `<strong>${g.activity}</strong> businesses, none of the chosen type<br/><span style="opacity:.7">A lead to investigate, not proof of demand</span>`, style };
+        }
+        if (layer.id === "clusters") {
+          const c = object as Cluster;
+          return { html: `<strong>Cluster of ${c.size}</strong><br/>Mostly ${escapeHtml(c.dominant_label)}`, style };
+        }
+        return null;
+      },
+      onClick: (info: PickingInfo) => {
+        if (latest.current.picking) return;
+        if (info.layer?.id === "points" && info.object) latest.current.onSelectPoint(info.object as MapPoint);
+      },
+    });
+  }, [overlay, layers, dark]);
+
+  return (
+    <div className="absolute inset-0">
+      <div ref={container} className="h-full w-full" role="application" aria-label="Map of businesses in the study area" />
+    </div>
+  );
+});
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
