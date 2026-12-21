@@ -1,0 +1,73 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const email = process.env.E2E_EMAIL;
+const password = process.env.E2E_PASSWORD;
+
+test.skip(!email || !password, "Set E2E_EMAIL and E2E_PASSWORD to run end-to-end tests");
+
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email!);
+  await page.getByLabel("Password").fill(password!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible({ timeout: 20_000 });
+}
+
+test("rejects a wrong password with a clear message", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email!);
+  await page.getByLabel("Password").fill("definitely-not-the-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText(/don’t match an active account|Too many attempts/)).toBeVisible();
+});
+
+test("signed-out visitors are sent to sign in", async ({ page }) => {
+  await page.goto("/directory");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("every module page loads without errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await signIn(page);
+  const pages: [string, RegExp][] = [
+    ["/directory", /Business directory/],
+    ["/geo", /Geographic intelligence/],
+    ["/research", /Market research/],
+    ["/competitors", /Competitor intelligence/],
+    ["/feasibility", /Feasibility analysis/],
+    ["/predictive", /Predictive analytics/],
+    ["/assistant", /AI research assistant/],
+    ["/agents", /Agent workspace/],
+    ["/pipelines", /Data pipelines/],
+    ["/reports", /Report studio/i],
+    ["/admin", /Administration/],
+    ["/settings", /Settings/],
+  ];
+  for (const [path, heading] of pages) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("This couldn’t be loaded.")).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("directory search filters the list and opens a record", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/directory");
+  await page.getByLabel("Search businesses").fill("hospital");
+  await expect(page).toHaveURL(/q=hospital/);
+  const first = page.locator("tbody tr").first();
+  await expect(first).toContainText(/hospital/i);
+  await first.click();
+  await expect(page.getByText("Where this record came from")).toBeVisible();
+});
+
+test("feasibility calculates three scenarios on the server", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/feasibility");
+  await page.getByLabel(/Location label/).fill("E2E test site");
+  await page.getByRole("button", { name: "Calculate" }).first().click();
+  await expect(page.getByText("Pessimistic").first()).toBeVisible();
+  await expect(page.getByText("Optimistic").first()).toBeVisible();
+});

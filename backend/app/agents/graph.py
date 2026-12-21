@@ -540,7 +540,7 @@ def _swot_points(f: dict) -> dict:
             }
         )
     m = f.get("ml") or {}
-    if m.get("available"):
+    if m.get("available") and m.get("beats_baseline"):
         cell = m["cell"]
         basis = f"{m['model']['algorithm']} model, held-out RMSE {m['metrics']['test_rmse']:.2f}"
         if cell["signal"] == "below_expected":
@@ -728,7 +728,13 @@ def _compose(state: State) -> dict:
         if fi["user_stated"]:
             assumptions.append("Taken from your request: " + ", ".join(k.replace("_", " ") for k in fi["user_stated"]))
     if (m := f.get("ml")) is not None:
-        if m.get("available"):
+        if m.get("available") and not m.get("beats_baseline"):
+            estimates.append(
+                f"ML model ({m['model']['algorithm']}, v{m['model']['version']}) was not used: on held-out data "
+                f"it does no better than a simple average (RMSE {m['metrics']['test_rmse']:.2f} vs "
+                f"{m['metrics']['baseline_rmse']:.2f}), so its estimate for this area is not reliable."
+            )
+        elif m.get("available"):
             cell = m["cell"]
             estimates.append(
                 f"ML model ({m['model']['algorithm']}, v{m['model']['version']}, trained on "

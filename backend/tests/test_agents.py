@@ -120,3 +120,22 @@ def test_agents_api(analyst, viewer):
     cat = viewer.get("/api/v1/agents/catalog").json()
     assert len(cat["agents"]) == len(AGENTS) == 12
     assert {t["name"] for t in cat["tools"]} >= {"run_feasibility", "analyse_location", "answer_from_documents"}
+
+
+def test_ml_that_does_not_beat_baseline_is_not_used():
+    from app.agents.graph import _swot_points
+
+    ml = {
+        "available": True,
+        "beats_baseline": False,
+        "model": {"algorithm": "gradient_boosting", "version": 1},
+        "metrics": {"test_rmse": 1.06, "baseline_rmse": 1.04},
+        "cell": {"signal": "below_expected", "target": 1, "expected": 4.0},
+        "dataset_size": 227,
+    }
+    points = _swot_points({"ml": ml})
+    texts = [p["text"] for quadrant in points.values() for p in quadrant]
+    assert not any("anchors predict" in t for t in texts)
+    points = _swot_points({"ml": ml | {"beats_baseline": True}})
+    texts = [p["text"] for quadrant in points.values() for p in quadrant]
+    assert any("anchors predict" in t for t in texts)

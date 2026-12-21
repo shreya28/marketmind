@@ -179,6 +179,8 @@ def _ml_location(db: Session, a: PointArgs) -> dict:
         "cell": nearest,
         "threshold": pred["threshold"],
         "metrics": {k: meta.metrics.get(k) for k in ("test_mae", "test_rmse", "test_r2", "baseline_rmse")},
+        # A model that does no better than predicting the average must not drive any conclusion.
+        "beats_baseline": bool(meta.metrics.get("test_rmse", 1e9) < meta.metrics.get("baseline_rmse", 0)),
         "limitations": meta.limitations,
         "dataset_size": meta.dataset_size,
         "trained_now": pred.get("trained_now"),
