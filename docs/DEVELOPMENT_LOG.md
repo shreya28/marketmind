@@ -83,3 +83,37 @@ done (IST).
 - **Map contours at district zoom.** On the 700 m grid the contours were about 7 px wide when the map opened on the
   whole district, so they read as nothing. Below zoom 11.5 they now use a 2 km grid (levels 2, 5, 15 and 30 per
   cell, chosen from the Tenkasi counts) and switch to 700 m when zoomed in; the legend names the grid in use.
+
+## 2026-12-22: Scout, the in-app guide
+
+- **Design.** A compass-bot character drawn as inline SVG (needle antenna, brass bezel, face on the glass), six
+  moods, animated with `motion` and themed for light and dark. The guide is additive: pages only gained
+  `data-scout-panel` markers, two view-only command listeners (overview filters, the map) and two signals
+  (feasibility calculated, report exported).
+- **Actions never come from model output.** A deterministic command layer on the server turns a question into
+  allow-listed actions; the language model only writes text. This makes prompt injection through page or document
+  text unable to trigger anything. Each action is validated in the browser, validated again and audit-logged by
+  the server, then run.
+- **Providers.** One OpenAI-compatible streaming client tries `SCOUT_PROVIDER_ORDER` in turn and moves on after a
+  429, an error, or no first text within 10 s; with nothing reachable it quotes the docs and says "offline". Groq's
+  `reasoning_effort` is sent only to gpt-oss models, since the setting is model-specific.
+- **Cloud privacy.** Live figures carry a `cloud_safe` flag (aggregates and OSM-derived fields only); user-entered
+  records, document questions and questions containing personal data never reach a cloud provider, and a last
+  check refuses any cloud payload that still contains a private value.
+- **Knowledge** is generated from README and docs into one JSON file, copied into both the API and the web app
+  because their Docker build contexts don't include `docs/`. A test fails when the copies go stale.
+- **Placement.** Scout and his bubble are positioned by pure geometry functions (unit-tested): never over maps,
+  tables, dialogs, toasts or menus; beside the panel being discussed; docked at the edge when nothing is free; a
+  "tap me" dot when the bubble can't fit. First version turned every new bubble into a dot because the layout
+  check ran before the bubble had been measured; the placement now records which bubble it measured.
+- **Tour.** First built from 16 hand-picked steps; on request it now covers every page and panel the user's role
+  can open, built from the knowledge file (page introduction, then each panel), with "Skip this page",
+  "Explain more" (asks the AI) and "Tour this page". A **Take a tour** button sits in the header.
+- **React 19 lint rules** (`set-state-in-effect`, impure calls during render, use before declaration) flagged six
+  spots; each was rewritten to derive state instead of setting it inside an effect.
+- **Database restarts while testing.** PostgreSQL restarted itself several times when the API was stopped with
+  open connections (a server process died with SIGPIPE, which PostgreSQL treats as a crash and recovers from).
+  Sign-in failed until recovery finished; afterwards sign-in and the dashboard counts worked normally. Machine load from other projects' containers also made
+  some Scout action confirmations take 4 to 7 s, which exceeded a 5 s end-to-end wait; the tour checks now allow
+  15 s.
+- **Vitest** workers timed out on start under the same load (`forks` pool); the suite runs with `--pool=threads`.

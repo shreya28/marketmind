@@ -28,6 +28,20 @@ written by a language model.
 | Data pipelines | OSM import (snapshot or live Overpass), daily data-quality scan, CSV import; run history with logs and rejected records; database health and approval queue |
 | Report studio | 10 report types; preview, edit narrative, regenerate (versioned), export PDF/Excel/CSV |
 | Administration | Users and roles (admin, analyst, viewer), audit log |
+| Scout, the guide | An animated guide on every page: a tour that explains every page and panel, "what am I looking at?", tips, and a chat that answers from the docs and live read-only data with sources. Moves the view for you (open a page, point at a panel, filter, fly the map), never changes data |
+
+## Scout, the guide
+
+Scout is a small animated compass who lives in a corner of every page. Press **Take a tour** in the header and he
+walks you through every page your role can open, spotlighting each panel and explaining it; **Explain more** asks
+his AI for detail. In the chat he answers questions about the platform, citing the docs and any live figures he
+used, and can move the view for you. He never creates, edits, deletes, imports, exports or starts anything.
+
+Answers come from the local Ollama model by default; you can add Groq or Gemini as cloud providers in `.env`
+(`SCOUT_PROVIDER_ORDER`, keys left empty in `.env.example`). With no model reachable he answers offline from the
+docs. Uploaded documents, user-entered records and personal data are never sent to a cloud provider. Quiet mode
+and hiding him are one click away. Details, the action list, privacy rules and how to switch him off:
+[docs/SCOUT.md](docs/SCOUT.md).
 
 ## Architecture at a glance
 
@@ -132,11 +146,12 @@ $env:E2E_EMAIL="..."; $env:E2E_PASSWORD="..."; npx playwright test
 | [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Why each technology was chosen, alternatives rejected |
 | [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schema, indexes, spatial and vector design, migrations |
 | [API_DESIGN.md](docs/API_DESIGN.md) | Conventions: errors, auth, pagination, roles |
-| [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | All 82 endpoints; live OpenAPI at `/api/docs` |
+| [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | All 86 endpoints; live OpenAPI at `/api/docs` |
 | [AI_AGENT_ARCHITECTURE.md](docs/AI_AGENT_ARCHITECTURE.md) | Supervisor graph, 12 agents, tools, guardrails |
 | [ML_PIPELINE_DOCUMENTATION.md](docs/ML_PIPELINE_DOCUMENTATION.md) | Models, features, validation, registry |
 | [DATA_SOURCES.md](docs/DATA_SOURCES.md) | Every dataset and asset, licence and attribution |
 | [FREE_TECHNOLOGY_AUDIT.md](docs/FREE_TECHNOLOGY_AUDIT.md) | Every dependency, licence and cost |
+| [SCOUT.md](docs/SCOUT.md) | The in-app guide: features, actions, providers and privacy, editing lines, switching off |
 | [TESTING_REPORT.md](docs/TESTING_REPORT.md) | Commands run and real results |
 | [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Local, Docker and production hardening |
 | [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Milestones done and next |

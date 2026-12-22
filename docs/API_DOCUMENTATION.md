@@ -1,7 +1,7 @@
 # API documentation
 
 The live, always-current reference is the OpenAPI UI at **`/api/docs`** (schema at `/api/openapi.json`) on a running
-API. This page lists every endpoint (82, generated from that schema) and the request shapes that matter most. For
+API. This page lists every endpoint (86, generated from that schema) and the request shapes that matter most. For
 conventions (errors, auth, paging, roles) see [API_DESIGN.md](API_DESIGN.md).
 
 Base path: `/api/v1`. Health check: `GET /api/health` (no auth).
@@ -168,6 +168,17 @@ Report export: `GET /api/v1/reports/{id}/export/pdf|xlsx|csv`.
 | POST | `/api/v1/pipelines/{key}/run` | Trigger |
 | POST | `/api/v1/reports` | Create Report |
 | POST | `/api/v1/reports/{rid}/regenerate` | Regenerate |
+
+### Scout, the guide
+
+| Method | Path | Summary |
+| --- | --- | --- |
+| GET | `/api/v1/scout/status` | Status: on or off, provider label (cloud, local, offline), modules this user may open |
+| POST | `/api/v1/scout/chat` | Chat turn, streamed as NDJSON (meta, say, action, suggest, delta, facts, done); 20 per user per 5 min |
+| POST | `/api/v1/scout/actions` | Validate and audit one allow-listed UI action before the browser runs it; 120 per user per 5 min |
+| GET | `/api/v1/scout/places/{place_id}` | Place: name and centre of a town, for flying the map there |
+
+All four need a signed-in user (any role). Event shapes, the action allow-list and privacy rules: [SCOUT.md](SCOUT.md).
 
 ### System
 

@@ -27,6 +27,44 @@ marked PASS unless the command ran and exited 0. Failures seen along the way are
 | Security review | none | No external review or penetration test | NOT TESTED |
 | Accessibility audit | none beyond labels used by tests | Keyboard and screen-reader audit not done | NOT TESTED |
 
+## Scout, the in-app guide (2026-12-22, afternoon)
+
+Run after Scout was added, on the same machine, while other projects' containers were using most of its CPU and
+memory (about 1 GB of 16 GB free; one Kafka container at 300% CPU). PostgreSQL restarted itself several times during
+these runs (a server process exited with code 2 and the database crash-recovered); every result below is from a run
+after recovery, and the failures are listed as they happened.
+
+| Area | Command | Result | Status |
+| --- | --- | --- | --- |
+| Backend tests | `pytest -q -p no:cacheprovider -W error::sqlalchemy.exc.SAWarning` | Not completed. Under this afternoon's load the run hit a 28-minute limit after 28 of 103 tests, all of them passing. Earlier today, before the place-lookup test was added, the full suite gave 102 passed | NOT COMPLETED |
+| Scout backend tests | `pytest tests/test_scout.py` | 28 passed earlier today, and the place-lookup test added later passed on its own (provider order, 429 and timeout fall-through, offline mode, action validation, cloud privacy guard, rate limits, sign-in required, place lookup). A rerun at 14:00 IST errored because the database container had just been shut down (a stop request from outside these tests) | PASS (earlier run) |
+| Backend lint and format | `ruff check .`, `ruff format --check .` | All checks passed; 82 files already formatted | PASS |
+| Frontend types | `npx tsc --noEmit` | exit 0 | PASS |
+| Frontend lint | `npm run lint` | exit 0 | PASS |
+| Frontend unit tests | `npx vitest run --pool=threads` | 6 files, 32 tests passed (20 new for Scout: browser action validation, knowledge selection, every panel has its page marker, tour building, placement geometry) | PASS |
+| Production build | `npm run build` | Compiled successfully, 17 of 17 pages generated (built at 12:27 IST; no source change since) | PASS |
+| Scout end-to-end, phone (Pixel 7) | `npx playwright test e2e/scout.spec.ts --project=mobile` | 9 of 9 passed, plus sign-in | PASS |
+| Full end-to-end, both browsers | `npx playwright test` | 33 passed, 3 failed (see below) | FAIL |
+| Rerun of the 3 failures | `npx playwright test -g "..."` | "Never covers the map, tables or dialogs" passed on both browsers; "directory search filters the list" failed again on both | PARTIAL |
+
+**What the Scout end-to-end tests check** (`frontend/e2e/scout.spec.ts`, desktop and phone): opening the chat and
+getting an answer with a provider label and no console errors; navigating through an allow-listed action and
+saying so; refusing to delete a record itself; the full tour (welcome step, a spotlighted panel, Skip this page,
+Back, closing, then Resume tour after a reload); Tour this page with an Explain more answer; the first-visit hello
+offering the tour; quiet mode remembered with no bubbles; hiding and restoring from the account menu; Scout never
+over the map (checked at the map's centre point), the directory table or an open dialog.
+
+**The open failure.** "Directory search filters the list and opens a record" (an existing smoke test) failed in
+every run this afternoon. The failure snapshots show the table still loading, and the API log shows the same
+search taking 9 to 37 s; timed directly with `curl`, with no browser and no Scout involved, it took 9.1 s, then
+1.5 s once warm. Raising the wait for the first row to 20 s (as earlier for other load-sensitive checks) was not
+enough. The cause measured is database and API slowness under the machine's load, not the guide, but this test
+has not passed since Scout was added, so it stays FAIL until it passes on an unloaded machine.
+
+**Not verified:** cloud providers (no Groq or Gemini key is configured, so cloud answers, the cloud label and real
+429 responses were tested only with a fake provider in unit tests); streaming through a reverse proxy; the
+in-process rate limiter with several workers; a screen-reader pass of the guide.
+
 ## Backend tests by file (74)
 
 | File | Tests | What they prove |
@@ -74,6 +112,11 @@ during these; they are noise from the library and do not affect results.
 | Dark-mode screenshots | "Held-out test set , 48 cells" had a stray space | Fixed |
 | Dark-mode screenshots | ML documentation said 227 cells; the model was trained on 237 | Corrected with exact registry figures |
 | Agent run in the browser | SWOT used an ML model that does not beat its baseline | Agents now ignore such a model; regression test added |
+| Scout unit test | The tap-me dot replaced every new speech bubble: the layout check ran before the new bubble was measured | Placement now records which bubble it measured |
+| Scout lint (React 19 rules) | Six places set state inside effects or read the clock during render | Rewritten to derive state |
+| Scout e2e, phone | Tour checks failed when confirming an action took 4 to 7 s under load | Tour waits raised to 15 s; phone run 9/9 |
+| Scout e2e, phone | "Never covers tables" measured the table's full scroll width, which extends past the screen | Measures the table card's visible area |
+| Scout e2e, desktop | Signed out mid-test while PostgreSQL was crash-recovering | Passed on rerun after recovery |
 
 ## How to reproduce
 
