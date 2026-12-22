@@ -1,6 +1,6 @@
 # Scout, the in-app guide
 
-Scout is a small animated compass who lives on every page of MarketMind. He greets you, gives a guided tour,
+Scout is a small animated compass kitty who lives on every page of MarketMind. He greets you, gives a guided tour,
 explains what you are looking at, answers questions about the platform, and moves the view for you (opens a page,
 points at a panel, filters a list, flies the map). He never changes data.
 

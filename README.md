@@ -32,7 +32,7 @@ written by a language model.
 
 ## Scout, the guide
 
-Scout is a small animated compass who lives in a corner of every page. Press **Take a tour** in the header and he
+Scout is a small animated compass kitty who lives in a corner of every page. Press **Take a tour** in the header and he
 walks you through every page your role can open, spotlighting each panel and explaining it; **Explain more** asks
 his AI for detail. In the chat he answers questions about the platform, citing the docs and any live figures he
 used, and can move the view for you. He never creates, edits, deletes, imports, exports or starts anything.

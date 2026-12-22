@@ -175,7 +175,7 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* Scout, the guide (components/scout). Brass compass in light mode, a softer moonlit one in dark mode. */
+/* Scout, the guide (components/scout). A kawaii compass kitty; the dock still uses ring, dial and needle. */
 :root {
   --scout-ring: #b08a3e;
   --scout-dial: #f3e9d2;
@@ -187,7 +187,15 @@ body {
   --scout-needle: #b4453a;
   --scout-needle-tail: #2e6e68;
   --scout-shadow: rgba(21, 35, 59, 0.14);
-  --scout-zzz: #6b7587;
+  --scout-zzz: #4d5769;
+  --scout-fur: #d4ad62;
+  --scout-fur-shade: #c8a25a;
+  --scout-face: #fdf6e6;
+  --scout-ear: #f49aa5;
+  --scout-blush: #f49aa5;
+  --scout-tail: #b4453a;
+  --scout-tail-tip: #2e6e68;
+  --scout-sparkle: #f2c14e;
 }
 .dark {
   --scout-ring: #c9a35a;
@@ -200,5 +208,13 @@ body {
   --scout-needle: #e0675b;
   --scout-needle-tail: #5fb3a9;
   --scout-shadow: rgba(0, 0, 0, 0.4);
-  --scout-zzz: #8b97aa;
+  --scout-zzz: #aeb9ca;
+  --scout-fur: #dcb76c;
+  --scout-fur-shade: #c9a35a;
+  --scout-face: #fdf6e6;
+  --scout-ear: #f2a3ad;
+  --scout-blush: #f2a3ad;
+  --scout-tail: #e0675b;
+  --scout-tail-tip: #5fb3a9;
+  --scout-sparkle: #f2c14e;
 }
