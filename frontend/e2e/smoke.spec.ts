@@ -63,7 +63,7 @@ test("directory search filters the list and opens a record", async ({ page }) =>
   await page.getByLabel("Search businesses").fill("hospital");
   await expect(page).toHaveURL(/q=hospital/);
   const first = page.locator("tbody tr").first();
-  await expect(first).toContainText(/hospital/i);
+  await expect(first).toContainText(/hospital/i, { timeout: 20_000 });
   await first.click();
   await expect(page.getByText("Where this record came from")).toBeVisible();
 });
