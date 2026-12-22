@@ -23,7 +23,7 @@ describe("api client", () => {
       JSON.stringify({ error: { code: "validation_error", message: "Some fields need attention.", details: [{ field: "name", message: "Value error, Too short" }] } }),
       { status: 422 },
     )));
-    const err = await api.post("/businesses", {}).catch((e) => e);
+    const err = (await api.post("/businesses", {}).catch((e: unknown) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(422);
     expect(errorMessage(err)).toBe("Some fields need attention.");

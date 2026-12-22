@@ -18,12 +18,12 @@ jobs:
       JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else
       OLLAMA_BASE_URL: http://127.0.0.1:9
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Start PostGIS + pgvector database
         run: |
           printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD" > .env
           docker compose up -d --build --wait db
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -51,8 +51,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
