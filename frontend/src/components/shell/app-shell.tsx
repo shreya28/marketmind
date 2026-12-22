@@ -119,7 +119,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { resolvedTheme, setTheme } = useTheme();
 
   React.useEffect(() => {
-    if (isError) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    // Keep the query string so deep links (?id=, map points) survive signing in.
+    if (isError) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
   }, [isError, router, pathname]);
 
   const toggle = () => {

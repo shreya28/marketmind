@@ -23,7 +23,7 @@ def test_login_rate_limited(anon):
     for _ in range(10):
         anon.post("/api/v1/auth/login", json={"email": "viewer@test.local", "password": "bad"})
     r = anon.post("/api/v1/auth/login", json={"email": "viewer@test.local", "password": PASSWORD})
-    assert r.status_code == 400 and r.json()["error"]["code"] == "rate_limited"
+    assert r.status_code == 429 and r.json()["error"]["code"] == "rate_limited"
 
 
 def test_unauthenticated_requests_rejected(anon):

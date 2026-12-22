@@ -5,13 +5,16 @@ const password = process.env.E2E_PASSWORD;
 
 test.skip(!email || !password, "Set E2E_EMAIL and E2E_PASSWORD to run end-to-end tests");
 
+/** The session comes from auth.setup.ts; this just opens the app and waits for it. */
 async function signIn(page: Page) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Password").fill(password!);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible({ timeout: 20_000 });
 }
+
+const signedOut = { storageState: { cookies: [], origins: [] } };
+
+test.describe("signed out", () => {
+  test.use(signedOut);
 
 test("rejects a wrong password with a clear message", async ({ page }) => {
   await page.goto("/login");
@@ -24,6 +27,8 @@ test("rejects a wrong password with a clear message", async ({ page }) => {
 test("signed-out visitors are sent to sign in", async ({ page }) => {
   await page.goto("/directory");
   await expect(page).toHaveURL(/\/login/);
+});
+
 });
 
 test("every module page loads without errors", async ({ page }) => {
@@ -70,4 +75,33 @@ test("feasibility calculates three scenarios on the server", async ({ page }) =>
   await page.getByRole("button", { name: "Calculate" }).first().click();
   await expect(page.getByText("Pessimistic").first()).toBeVisible();
   await expect(page.getByText("Optimistic").first()).toBeVisible();
+});
+
+test.describe("deep links", () => {
+  test.use(signedOut);
+
+  test("a deep link survives signing in and seeds feasibility from the map", async ({ page }) => {
+    await page.goto("/feasibility?lat=8.9594&lon=77.3152&category=supermarket");
+    await expect(page).toHaveURL(/\/login\?next=/);
+    await page.getByLabel("Email").fill(email!);
+    await page.getByLabel("Password").fill(password!);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/feasibility\?lat=8\.9594&lon=77\.3152&category=supermarket/, { timeout: 20_000 });
+    await expect(page.getByText("Point picked on the map")).toBeVisible();
+    await expect(page.getByLabel(/Business type/)).toHaveValue("Supermarket");
+  });
+});
+
+test("agent runs can be linked by id", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/agents");
+  const runButtons = page.locator("ul li > button");
+  await page.waitForLoadState("networkidle");
+  test.skip((await runButtons.count()) === 0, "No agent runs exist in this database");
+  await runButtons.first().click();
+  await expect(page).toHaveURL(/\/agents\?id=\d+/);
+  const url = page.url();
+  await page.reload();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByText("Steps", { exact: true })).toBeVisible();
 });

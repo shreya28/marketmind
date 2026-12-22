@@ -8,9 +8,9 @@ proposed site, tests whether the numbers work under three scenarios, and writes 
 figure carries a label saying where it came from: open data, a calculation, an assumption you entered, or text
 written by a language model.
 
-> **Status:** work in progress, not deployed and not externally security-reviewed. Last measured on the developer
-> machine: backend 73/73 tests passed (before the latest agent fix, which added one test; the 7 agent tests pass),
-> frontend 10/10 unit tests, Playwright 10/10 end-to-end checks. The full results report is still to be written.
+> **Status:** working local build, not deployed and not externally security-reviewed. On 2026-12-22: backend 74/74
+> tests, frontend 10/10 unit tests, Playwright 16/16 end-to-end checks on desktop and phone, Docker stack healthy, CI
+> green. Details and what is not tested: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 ## What it does
 
@@ -131,16 +131,16 @@ $env:E2E_EMAIL="..."; $env:E2E_PASSWORD="..."; npx playwright test
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, request flow, security model, diagrams |
 | [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Why each technology was chosen, alternatives rejected |
 | [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schema, indexes, spatial and vector design, migrations |
-| API_DESIGN.md (not written yet) | Conventions: errors, auth, pagination, roles |
+| [API_DESIGN.md](docs/API_DESIGN.md) | Conventions: errors, auth, pagination, roles |
 | [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | All 82 endpoints; live OpenAPI at `/api/docs` |
-| AI_AGENT_ARCHITECTURE.md (not written yet) | Supervisor graph, 12 agents, tools, guardrails |
-| ML_PIPELINE_DOCUMENTATION.md (not written yet) | Models, features, validation, registry |
-| DATA_SOURCES.md (not written yet) | Every dataset and asset, licence and attribution |
-| FREE_TECHNOLOGY_AUDIT.md (not written yet) | Every dependency, licence and cost |
-| TESTING_REPORT.md (not written yet) | Commands run and real results |
-| DEPLOYMENT_GUIDE.md (not written yet) | Local, Docker and production hardening |
-| DEVELOPMENT_ROADMAP.md (not written yet) | Milestones done and next |
-| DEVELOPMENT_LOG.md (not written yet) | What was built, problems hit and how they were fixed |
+| [AI_AGENT_ARCHITECTURE.md](docs/AI_AGENT_ARCHITECTURE.md) | Supervisor graph, 12 agents, tools, guardrails |
+| [ML_PIPELINE_DOCUMENTATION.md](docs/ML_PIPELINE_DOCUMENTATION.md) | Models, features, validation, registry |
+| [DATA_SOURCES.md](docs/DATA_SOURCES.md) | Every dataset and asset, licence and attribution |
+| [FREE_TECHNOLOGY_AUDIT.md](docs/FREE_TECHNOLOGY_AUDIT.md) | Every dependency, licence and cost |
+| [TESTING_REPORT.md](docs/TESTING_REPORT.md) | Commands run and real results |
+| [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Local, Docker and production hardening |
+| [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) | Milestones done and next |
+| [DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) | What was built, problems hit and how they were fixed |
 
 ## Licence and attribution
 

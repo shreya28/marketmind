@@ -103,7 +103,7 @@ async def run_forecast(
         raise AppError("Upload a CSV file with a date column and a value column.", code="unsupported_type")
     data = await file.read()
     if len(data) > 5 * 1024 * 1024:
-        raise AppError("CSV is larger than 5 MB.", code="too_large")
+        raise AppError("CSV is larger than 5 MB.", code="too_large", status_code=413)
     series = forecast.parse_series(data, date_column, value_column)
     return forecast.forecast(series, horizon=max(1, min(horizon, 24))) | {
         "data_provenance": "user_upload",
@@ -140,7 +140,7 @@ async def upload_document(
 ):
     data = await file.read()
     if len(data) > get_settings().max_upload_mb * 1024 * 1024:
-        raise AppError(f"File is larger than {get_settings().max_upload_mb} MB.", code="too_large")
+        raise AppError(f"File is larger than {get_settings().max_upload_mb} MB.", code="too_large", status_code=413)
     if not data:
         raise AppError("The file is empty.", code="invalid_file")
     doc = ingest.ingest(db, filename=file.filename or "upload", data=data, title=title, user_id=user.id)

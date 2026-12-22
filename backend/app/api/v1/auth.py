@@ -69,7 +69,9 @@ def _ip(request: Request) -> str:
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     s = get_settings()
     if not login_limiter.hit(f"{_ip(request)}:{body.email.lower()}"):
-        raise AppError("Too many sign-in attempts. Wait a few minutes and try again.", code="rate_limited")
+        raise AppError(
+            "Too many sign-in attempts. Wait a few minutes and try again.", code="rate_limited", status_code=429
+        )
     user = db.scalar(select(User).where(func.lower(User.email) == body.email.lower()))
     # Verify against a dummy hash when the user is unknown so timing does not reveal valid emails.
     ok = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)

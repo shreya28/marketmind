@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Calculator, Save } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 
@@ -15,6 +16,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { useCan } from "@/hooks/use-auth";
 import { useRegion } from "@/hooks/use-region";
 import { api, ApiError, errorMessage, fieldErrors } from "@/lib/api";
+import { titleCase } from "@/lib/format";
 import type { FeasibilityAssessment, FeasibilityInputs, FeasibilityResult } from "@/lib/types";
 
 import { DEFAULTS, type FormValues, fromInputs, GROUPS, toInputs } from "./_components/form-model";
@@ -49,13 +51,39 @@ function validate(v: FormValues): Record<string, string> {
 }
 
 export default function FeasibilityPage() {
+  return (
+    <React.Suspense fallback={<Skeleton className="h-96" />}>
+      <Feasibility />
+    </React.Suspense>
+  );
+}
+
+/** A point sent from the map (?lat=&lon=&category=), if the parameters are valid. */
+function placeFromParams(params: URLSearchParams): { place: Place; category: string | null } | null {
+  const lat = Number(params.get("lat"));
+  const lon = Number(params.get("lon"));
+  if (!params.get("lat") || !params.get("lon") || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  const category = params.get("category");
+  return {
+    place: { name: "Point picked on the map", place_type: "map point", latitude: lat, longitude: lon },
+    category: category && /^[a-z_]{2,40}$/.test(category) ? category : null,
+  };
+}
+
+function Feasibility() {
+  const params = useSearchParams();
+  const fromMap = React.useMemo(() => placeFromParams(params), [params]);
   const can = useCan();
   const canEdit = can("analyst");
   const region = useRegion();
   const qc = useQueryClient();
 
-  const [values, setValues] = React.useState<FormValues>(DEFAULTS);
-  const [place, setPlace] = React.useState<Place | null>(null);
+  // Values arriving from the map only seed the form; the user still names the location and checks every figure.
+  const [values, setValues] = React.useState<FormValues>(() =>
+    fromMap?.category ? { ...DEFAULTS, business_type: titleCase(fromMap.category) } : DEFAULTS,
+  );
+  const [place, setPlace] = React.useState<Place | null>(() => fromMap?.place ?? null);
   const [clientErrors, setClientErrors] = React.useState<Record<string, string>>({});
   const [result, setResult] = React.useState<FeasibilityResult | null>(null);
   const [calculated, setCalculated] = React.useState<{ inputs: FeasibilityInputs; key: string } | null>(null);

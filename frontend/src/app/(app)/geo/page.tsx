@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Box, Crosshair, Expand, Layers, Minimize, Search, Square } from "lucide-react";
+import { Box, Crosshair, Expand, Layers, Minimize, Search, SlidersHorizontal, Square, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import * as React from "react";
@@ -49,6 +49,7 @@ export default function GeoPage() {
   const [industry, setIndustry] = React.useState("");
   const [target, setTarget] = React.useState("supermarket");
   const [picking, setPicking] = React.useState(false);
+  const [panelOpen, setPanelOpen] = React.useState(false); // phones only; the panel is always shown from sm up
   const [site, setSite] = React.useState<{ lat: number; lon: number } | null>(null);
   const [pins, setPins] = React.useState<{ lat: number; lon: number; label: string }[]>([]);
   const [compareOpen, setCompareOpen] = React.useState(false);
@@ -134,8 +135,17 @@ export default function GeoPage() {
           />
         )}
 
+        {/* On phones the control panel folds away so the map stays usable; from sm up it is always open. */}
+        <Button variant="secondary" size="sm" className="absolute top-3 left-3 z-10 bg-surface/95 shadow-md sm:hidden"
+          aria-expanded={panelOpen} aria-controls="map-options" onClick={() => setPanelOpen((o) => !o)}>
+          {panelOpen ? <X /> : <SlidersHorizontal />}Map options
+        </Button>
+
         {/* Control panel */}
-        <div className="absolute top-3 left-3 z-10 w-[min(340px,calc(100%-1.5rem))] space-y-2.5 rounded-[14px] border border-line bg-surface/95 p-3 shadow-md backdrop-blur">
+        <div id="map-options" className={cn(
+          "absolute top-14 left-3 z-10 w-[min(340px,calc(100%-1.5rem))] space-y-2.5 rounded-[14px] border border-line bg-surface/95 p-3 shadow-md backdrop-blur sm:top-3 sm:block",
+          panelOpen ? "block" : "hidden",
+        )}>
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
             <Input aria-label="Find a place" placeholder="Find a town or village" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
@@ -177,7 +187,7 @@ export default function GeoPage() {
           </div>
           <p className="-mt-1 text-[11.5px] text-muted">The second list sets the business type for gaps and site analysis.</p>
           <div className="flex gap-2">
-            <Button size="sm" variant={picking ? "primary" : "subtle"} className="flex-1" onClick={() => setPicking((p) => !p)}>
+            <Button size="sm" variant={picking ? "primary" : "subtle"} className="flex-1" onClick={() => { if (!picking) setPanelOpen(false); setPicking((p) => !p); }}>
               <Crosshair />{picking ? "Click the map" : "Analyse a site"}
             </Button>
             {pins.length >= 2 && (

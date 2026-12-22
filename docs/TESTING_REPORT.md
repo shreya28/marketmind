@@ -1,0 +1,89 @@
+# Testing report
+
+Every result below comes from a command actually run on 2026-12-22 on the development machine (Windows 11, Python
+3.11.9 in `backend/.venv`, Node.js 24.18.0, Docker 29.9.2, PostgreSQL in the `marketmind-db-1` container). Nothing is
+marked PASS unless the command ran and exited 0. Failures seen along the way are listed with their fixes.
+
+## Summary
+
+| Area | Command | Result | Status |
+| --- | --- | --- | --- |
+| Backend tests | `pytest -q -p no:cacheprovider -W error::sqlalchemy.exc.SAWarning` | 74 passed, 0 failed, 0 errors; SQLAlchemy warnings set to fail and none raised | PASS |
+| Backend lint | `ruff check .` | All checks passed | PASS |
+| Backend format | `ruff format --check .` | 71 files already formatted | PASS |
+| Migration drift | `alembic check` | No new upgrade operations detected | PASS |
+| Frontend types | `npx tsc --noEmit` | exit 0 | PASS |
+| Frontend lint | `npm run lint` | exit 0, no errors or warnings | PASS |
+| Frontend unit tests | `npx vitest run` | 4 files, 10 tests passed | PASS |
+| Production build | `npm run build` | Compiled successfully, all routes generated | PASS |
+| End-to-end | `npx playwright test` (desktop 1440×900 and Pixel 7) | 16 passed: 2 sign-in setups + 7 tests × 2 browsers | PASS |
+| Container images | `docker compose --profile app build api web` | Both built (web 317 MB, API 1.09 GB) | PASS |
+| Container stack | `docker compose --profile app up -d`, then HTTP checks | API `/api/health` 200 with database true; web `/login` 200; web→API proxy returns 401 when signed out (correct) | PASS |
+| CI on GitHub | Actions run 50949655845 on commit b5ce40c | success (backend and frontend jobs) | PASS |
+| Visual check, dark mode | Screenshots of 6 pages at 1440×900 | Readable, no page errors | PASS (manual) |
+| Visual check, phone | Screenshots of 4 pages at 375×812 | No horizontal page overflow; map controls fixed (see below) | PASS (manual) |
+| Live Overpass refresh | `python -m scripts.fetch_osm tenkasi` | Not run today, to avoid load on a shared free service; the snapshot path is covered by tests | NOT TESTED |
+| Load and concurrency | none | No load test exists | NOT TESTED |
+| Security review | none | No external review or penetration test | NOT TESTED |
+| Accessibility audit | none beyond labels used by tests | Keyboard and screen-reader audit not done | NOT TESTED |
+
+## Backend tests by file (74)
+
+| File | Tests | What they prove |
+| --- | --- | --- |
+| `test_auth.py` | 9 | httpOnly cookie, wrong password rejected and audited, 429 rate limit, unauthenticated rejected, CSRF required on writes, roles enforced, logout revokes, admin user management, security headers |
+| `test_businesses.py` | 6 | CRUD, field-level validation errors, duplicate detection (409), archive before delete, verification workflow, search/filter/sort/paging |
+| `test_geo.py` | 4 | Metric distances, rings and indicators, points/density/compare, coverage gaps |
+| `test_feasibility.py` | 12 | Hand-calculated base case, cash-flow sums, ramp-up, loss case has no payback, scenario order, sensitivity equals direct recalculation, invalid input, API |
+| `test_dashboard_research.py` | 4 | Dashboard counts equal database counts, source traceability, competitor profiles and compare, SWOT CRUD |
+| `test_ml.py` | 7 | Refuses too little data, held-out split beats baseline on a real signal, reproducible and versioned, role check, short series refused, seasonal forecast beats naive, forecast API |
+| `test_rag.py` | 5 | Grounded answer with citation, unanswerable question not invented, DOCX/CSV and duplicate upload, bad files rejected, scoped question |
+| `test_agents.py` | 7 | Intent rules, full feasibility workflow with all agents and saved artefacts, tool argument validation, database agent only requests approval, document routing, agents API, ML that fails its baseline is ignored |
+| `test_pipelines.py` | 6 | Normalisers, OSM transform/validate/dedupe, retries on transient errors, no retry on fatal errors, CSV import, pipelines API |
+| `test_dbhealth.py` | 3 | Health report, duplicate archive requires approval, reject and safe action |
+| `test_reports.py` | 11 | Indian number format, report figures equal engine output, PDF/XLSX/CSV exports, edit keeps figures and regenerate bumps version, every data report type renders, SWOT and research reports |
+
+The two slowest tests are ML training (65 s and 50 s). scikit-learn emits about 2,700 `UserWarning`s from joblib
+during these; they are noise from the library and do not affect results.
+
+## End-to-end tests
+
+`frontend/e2e/smoke.spec.ts` with `auth.setup.ts`, run against the production build on 127.0.0.1:3030 and the API on
+8030. Credentials come from `E2E_EMAIL` and `E2E_PASSWORD` environment variables only.
+
+1. Wrong password shows a clear message (signed out).
+2. Signed-out visitors are sent to sign in.
+3. All 12 module pages load with their heading, no load errors and no uncaught page errors.
+4. Directory search filters the list and opens a record with its provenance.
+5. Feasibility calculates three scenarios on the server.
+6. A deep link survives signing in and seeds the feasibility form from a map point.
+7. Agent runs can be linked by `?id=` and the link survives a reload.
+
+## Defects found by testing, and their fixes
+
+| Found by | Defect | Fix |
+| --- | --- | --- |
+| Code review during docs | Login rate limit returned 400, so the login page's "too many attempts" message (which checks 429) never showed; oversized uploads returned 400 | Now 429 and 413; test updated; the e2e run later showed the message appearing |
+| CI run 50742693929 | `tsc` failed on an untyped caught error in a test file (tests had been run, not type-checked) | Typed the error; lint now also excludes the copied MapLibre worker (1,070 vendor warnings) |
+| E2E | Redirect to sign-in dropped the query string, so deep links lost their target | `next=` now keeps the query string in both redirect paths |
+| E2E | Map's "Test feasibility here" link passed a location the feasibility page ignored | The page now reads `lat`, `lon`, `category` and seeds the form |
+| E2E | Agent workspace had no linkable run | Selected run is kept in `?id=` |
+| E2E | Suite signed in for every test and hit the 10-per-5-minute login limit | Sign in once per browser and reuse the session |
+| E2E, run under load | Two deep-link checks failed when the post-login redirect took over 5 s | Wait raised to 20 s like the other sign-in checks; full rerun passed 16/16 |
+| Phone screenshots | At 375 px the 2D/3D switch overlapped the map's search box and the panel covered most of the map | On phones the panel folds behind "Map options" and closes when picking a site |
+| Dark-mode screenshots | "Held-out test set , 48 cells" had a stray space | Fixed |
+| Dark-mode screenshots | ML documentation said 227 cells; the model was trained on 237 | Corrected with exact registry figures |
+| Agent run in the browser | SWOT used an ML model that does not beat its baseline | Agents now ignore such a model; regression test added |
+
+## How to reproduce
+
+```powershell
+docker compose up -d db
+cd backend;  .venv\Scripts\ruff check . ; .venv\Scripts\ruff format --check . ; .venv\Scripts\alembic check ; .venv\Scripts\pytest -q
+cd ..\frontend; npx tsc --noEmit; npm run lint; npx vitest run; npm run build
+# with the API on :8030 and `npx next start -H 127.0.0.1 -p 3030` running:
+$env:E2E_EMAIL="<admin email>"; $env:E2E_PASSWORD="<admin password>"; npx playwright test
+```
+
+Delete `frontend/test-results/` after a failed run: Playwright's failure snapshots record what was typed into forms,
+including the test password. The folder is git-ignored.

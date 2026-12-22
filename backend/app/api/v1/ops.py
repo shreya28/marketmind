@@ -310,7 +310,7 @@ async def csv_import(
         raise AppError("Choose a valid source type.")
     data = await file.read()
     if len(data) > 5 * 1024 * 1024:
-        raise AppError("CSV is larger than 5 MB.", code="too_large")
+        raise AppError("CSV is larger than 5 MB.", code="too_large", status_code=413)
     folder = Path(get_settings().storage_dir) / "imports"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{uuid.uuid4().hex}.csv"

@@ -1,11 +1,12 @@
 "use client";
 
 import { Bot, Workflow } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
+import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { EmptyState } from "@/components/ui/states";
 
 import { AgentCatalog } from "./_components/agent-catalog";
@@ -14,7 +15,22 @@ import { RunDetail } from "./_components/run-detail";
 import { RunsList, useRuns } from "./_components/runs-list";
 
 export default function AgentWorkspacePage() {
-  const [picked, setPicked] = React.useState<number | null>(null);
+  return (
+    <React.Suspense fallback={<Skeleton className="h-96" />}>
+      <AgentWorkspace />
+    </React.Suspense>
+  );
+}
+
+function AgentWorkspace() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  // The selected run lives in the URL (?id=), so a run can be linked to and survives a reload.
+  const raw = Number(params.get("id"));
+  const picked = Number.isInteger(raw) && raw > 0 ? raw : null;
+  const setPicked = (id: number | null) =>
+    router.replace(id ? `${pathname}?id=${id}` : pathname, { scroll: false });
   const runs = useRuns();
   // Until the user picks a run, show the most recent one.
   const selectedId = picked ?? runs.data?.[0]?.id ?? null;

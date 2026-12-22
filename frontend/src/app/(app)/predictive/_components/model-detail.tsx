@@ -71,7 +71,7 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
 
         <section>
           <SectionTitle info="Cells were split 80/20 before any model selection. The test cells were scored once, after the model was chosen, so these figures estimate performance on unseen data.">
-            Held-out test set{nTest !== null && <span className="font-normal text-muted">, {num(nTest)} cells never seen in training</span>}
+            <span>Held-out test set{nTest !== null && <span className="font-normal text-muted">, {num(nTest)} cells never seen in training</span>}</span>
           </SectionTitle>
           <div className="overflow-x-auto rounded-[10px] border border-line">
             <table className="w-full text-[13.5px]">

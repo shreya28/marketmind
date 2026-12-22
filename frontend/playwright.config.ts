@@ -17,7 +17,17 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "setup-desktop", testMatch: /auth\.setup\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "setup-mobile", testMatch: /auth\.setup\.ts/, use: { ...devices["Pixel 7"] } },
+    {
+      name: "desktop",
+      dependencies: ["setup-desktop"],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, storageState: "e2e/.auth/desktop.json" },
+    },
+    {
+      name: "mobile",
+      dependencies: ["setup-mobile"],
+      use: { ...devices["Pixel 7"], storageState: "e2e/.auth/mobile.json" },
+    },
   ],
 });
