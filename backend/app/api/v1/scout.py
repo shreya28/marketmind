@@ -15,6 +15,7 @@ from app.core.db import get_db
 from app.core.deps import ROLE_RANK, require_viewer
 from app.core.errors import AppError, NotFound
 from app.core.security import RateLimiter
+from app.models.geo import Place
 from app.models.user import User
 from app.rag import llm
 from app.scout import chat, commands, live_data
@@ -38,6 +39,15 @@ def _enabled() -> None:
 def _allowed_modules(user: User) -> set[str]:
     rank = ROLE_RANK.get(user.role, 0)
     return {m["key"] for m in knowledge()["modules"] if rank >= ROLE_RANK[m["role"]]}
+
+
+@router.get("/places/{place_id}")
+def place(place_id: int, _: User = Depends(require_viewer), db: Session = Depends(get_db)):
+    """Name and centre of a town or village, so a validated set_map_view can fly the map there (read-only)."""
+    p = db.get(Place, place_id)
+    if not p:
+        raise NotFound("Place not found.")
+    return {"id": p.id, "name": p.name, "latitude": p.latitude, "longitude": p.longitude}
 
 
 @router.get("/status")

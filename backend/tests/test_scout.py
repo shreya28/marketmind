@@ -282,3 +282,19 @@ def test_knowledge_files_match_their_sources():
     expected = render()
     assert OUT_BACKEND.read_text(encoding="utf-8") == expected, "run: python -m scripts.build_scout_knowledge"
     assert OUT_FRONTEND.read_text(encoding="utf-8") == expected, "run: python -m scripts.build_scout_knowledge"
+
+
+def test_place_lookup_for_map_view(viewer, anon, db, region):
+    place = Place(
+        name="Alangulam", place_type="town", latitude=8.86, longitude=77.5, region_id=region.id, external_ref="test:2"
+    )
+    db.add(place)
+    db.commit()
+    assert viewer.get(f"/api/v1/scout/places/{place.id}").json() == {
+        "id": place.id,
+        "name": "Alangulam",
+        "latitude": 8.86,
+        "longitude": 77.5,
+    }
+    assert viewer.get("/api/v1/scout/places/999999").status_code == 404
+    assert anon.get(f"/api/v1/scout/places/{place.id}").status_code == 401
