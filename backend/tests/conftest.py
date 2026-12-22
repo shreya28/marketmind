@@ -11,6 +11,11 @@ assert _base.test_database_url, "Set TEST_DATABASE_URL in .env"
 os.environ["DATABASE_URL"] = _base.test_database_url
 os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:9"  # closed port -> deterministic fallbacks
 os.environ["EXTERNAL_LLM_BASE_URL"] = ""
+# Scout: local provider only (closed port), never a real cloud key from the developer's .env.
+os.environ["SCOUT_PROVIDER_ORDER"] = "ollama"
+os.environ["GROQ_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["SCOUT_ENABLED"] = "true"
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="mm-test-")
 os.environ["BOOTSTRAP_ADMIN_EMAIL"] = ""
 
@@ -57,6 +62,10 @@ def clean(migrated):
         )
         c.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
     login_limiter.reset()
+    from app.api.v1 import scout as scout_api
+
+    scout_api.chat_limiter.reset()
+    scout_api.action_limiter.reset()
     import app.rag.llm as llm
 
     llm._status_cache.clear()

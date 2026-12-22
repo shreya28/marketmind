@@ -9,7 +9,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api.v1 import ai, auth, businesses, dashboard, geo, intelligence, ops
+from app.api.v1 import ai, auth, businesses, dashboard, geo, intelligence, ops, scout
 from app.core.config import get_settings
 from app.core.db import session_factory
 from app.core.errors import install_error_handlers
@@ -99,7 +99,16 @@ def create_app() -> FastAPI:
 
     install_error_handlers(app)
     v1 = APIRouter(prefix="/api/v1")
-    for r in (auth.router, businesses.router, geo.router, dashboard.router, intelligence.router, ai.router, ops.router):
+    for r in (
+        auth.router,
+        businesses.router,
+        geo.router,
+        dashboard.router,
+        intelligence.router,
+        ai.router,
+        ops.router,
+        scout.router,
+    ):
         v1.include_router(r)
     app.include_router(v1)
 

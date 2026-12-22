@@ -1,0 +1,359 @@
+{
+ "generated_from": [
+  "README.md",
+  "docs/",
+  "frontend/src/components/evidence.tsx"
+ ],
+ "product": "MarketMind Intelligence: location-aware market research, competitor intelligence and feasibility analysis on open data. Demonstration study area: Tenkasi district, Tamil Nadu.",
+ "evidence": {
+  "official": {
+   "label": "Official",
+   "meaning": "From a government or statutory publication, with a citation."
+  },
+  "verified_primary": {
+   "label": "Verified",
+   "meaning": "Checked first-hand by a team member."
+  },
+  "open_data": {
+   "label": "Open data",
+   "meaning": "From an open dataset such as OpenStreetMap. Community-maintained; coverage can be incomplete."
+  },
+  "secondary": {
+   "label": "Secondary",
+   "meaning": "From a published secondary source. Check the citation before relying on it."
+  },
+  "calculated": {
+   "label": "Calculated",
+   "meaning": "Computed deterministically from the inputs and data shown. Not an LLM output."
+  },
+  "ai_generated": {
+   "label": "AI-generated",
+   "meaning": "Written by a language model from the evidence shown. Review before use."
+  },
+  "assumption": {
+   "label": "Assumption",
+   "meaning": "An input you or the system assumed. Replace it with a sourced figure where possible."
+  },
+  "unverified": {
+   "label": "Unverified",
+   "meaning": "Not yet checked against a reliable source."
+  }
+ },
+ "modules": [
+  {
+   "key": "overview",
+   "title": "Overview",
+   "route": "/",
+   "role": "viewer",
+   "summary": "Live counts from the database, business mix, clusters by town, pipeline health, agent activity, recent changes, with filters",
+   "detail": "| Method | Path | Summary |\n| --- | --- | --- |\n| GET | `/api/v1/dashboard/overview` | Overview |",
+   "detail_sources": [
+    "docs/API_DOCUMENTATION.md — Executive dashboard"
+   ],
+   "panels": [
+    {
+     "key": "overview.filters",
+     "title": "Filters",
+     "what": "Narrow every figure on the page by industry, verification status and date added."
+    },
+    {
+     "key": "overview.kpis",
+     "title": "Headline figures",
+     "what": "Counts straight from the database: businesses, possible gaps, agent runs, reports."
+    },
+    {
+     "key": "overview.business-mix",
+     "title": "Business mix",
+     "what": "Active records by industry, as a share of the total."
+    },
+    {
+     "key": "overview.clusters",
+     "title": "Where businesses cluster",
+     "what": "Businesses within 2.5 km of each town centre."
+    },
+    {
+     "key": "overview.recent",
+     "title": "Recent changes",
+     "what": "The latest audit-log events and the most recently added or updated businesses."
+    }
+   ]
+  },
+  {
+   "key": "directory",
+   "title": "Business directory",
+   "route": "/directory",
+   "role": "viewer",
+   "summary": "Search, filter, sort and page 568 OpenStreetMap businesses; add, edit, verify, archive and (admins) delete; duplicate warnings",
+   "detail": "- **Area:** bounding box 8.80–9.40 °N, 77.15–77.62 °E. This is a rectangle around Tenkasi district, **not** the\n  official district boundary, so some records may fall just outside the district and some edges may be missing.\n- **Snapshot time:** OSM base timestamp 2026-12-21 04:14 UTC (recorded inside the file).\n- **Loaded:** 568 businesses and 255 named places after validation and de-duplication.\n- **Coverage:** OSM in this area is incomplete. Most records have no address, phone or opening hours. Of the 568\n  businesses, 549 have no town (`addr:city`) recorded, and the platform leaves that blank rather than filling in the\n  district name.\n- **Live refresh:** `python -m scripts.fetch_osm tenkasi` (without `--snapshot`) queries Overpass with a descriptive\n  User-Agent and backs off on failure. Overpass is a shared free service: run it rarely (the optional scheduler does\n  it weekly), never in a loop.\n\n`classify_osm` in `backend/app/services/taxonomy.py` reads five OSM keys: `shop=*` (unknown shop types become\n\"General retail\"), `amenity=*` (only the mapped amenities), `tourism` = hotel/guest house/motel/hostel, `office=*`\n(government offices become public services) and `healthcare=*`. Elements that match none of these are not\nbusinesses for this platform and are skipped. Unnamed points such as ATMs or bus stops are kept for density analysis\nwith a label like \"Unnamed ATM\" and a `_name_missing` flag; a name is never invented.\n\n| Method | Path | Summary |\n| --- | --- | --- |\n| DELETE | `/api/v1/businesses/{business_id}` | Delete Business |\n| GET | `/api/v1/businesses` | List Businesses |\n| GET | `/api/v1/businesses/duplicates/check` | Check Duplicates |\n| GET | `/api/v1/businesses/{business_id}` | Get Business |\n| GET | `/api/v1/regions` | Regions |\n| GET | `/api/v1/sources` | Sources |\n| GET | `/api/v1/taxonomy` | Taxonomy |\n| PATCH | `/api/v1/businesses/{business_id}` | Update Business |\n| POST | `/api/v1/businesses` | Create Business |\n| POST | `/api/v1/businesses/{business_id}/archive` | Archive Business |\n| POST | `/api/v1/businesses/{business_id}/restore` | Restore Business |\n| POST | `/api/v1/businesses/{business_id}/verification` | Verify Business |",
+   "detail_sources": [
+    "docs/DATA_SOURCES.md — The Tenkasi extract",
+    "docs/DATA_SOURCES.md — Category mapping",
+    "docs/API_DOCUMENTATION.md — Business directory"
+   ],
+   "panels": [
+    {
+     "key": "directory.filters",
+     "title": "Search and filters",
+     "what": "Search by name and narrow by industry, category or verification status."
+    },
+    {
+     "key": "directory.table",
+     "title": "Business table",
+     "what": "Every record, sortable and paged; open a row for its full details and history."
+    }
+   ]
+  },
+  {
+   "key": "geo",
+   "title": "Geographic intelligence",
+   "route": "/geo",
+   "role": "viewer",
+   "summary": "2D/3D map (MapLibre + deck.gl) with density contours, heat, 3D hexagons, coverage gaps and DBSCAN clusters; click-to-analyse a site; compare up to four sites",
+   "detail": "No API key, no usage fees, vector tiles with OSM building footprints for 3D. deck.gl adds GPU layers (contours,\nhexagons, heatmap). MapLibre 6 loads its worker from a separate file that Turbopack does not emit, so\n`scripts/copy-maplibre-worker.mjs` copies it to `public/maplibre/` on install. Rejected: Google Maps and Mapbox\n(paid / key required).\n\n| Method | Path | Summary |\n| --- | --- | --- |\n| GET | `/api/v1/geo/clusters` | Clusters |\n| GET | `/api/v1/geo/density` | Density |\n| GET | `/api/v1/geo/gaps` | Gaps |\n| GET | `/api/v1/geo/nearby` | Nearby |\n| GET | `/api/v1/geo/places/search` | Search Places |\n| GET | `/api/v1/geo/points` | Points |\n| GET | `/api/v1/geo/regions/{region_id}/buildings-hint` | Buildings Hint |\n| POST | `/api/v1/geo/compare` | Compare Locations |\n| POST | `/api/v1/geo/location-analysis` | Location Analysis |",
+   "detail_sources": [
+    "docs/TECHNICAL_DECISIONS.md — TD-14 MapLibre GL + deck.gl over OpenFreeMap tiles",
+    "docs/API_DOCUMENTATION.md — Geographic intelligence"
+   ],
+   "panels": [
+    {
+     "key": "geo.map",
+     "title": "The map",
+     "what": "Every mapped business on OpenFreeMap tiles, in 2D or 3D."
+    },
+    {
+     "key": "geo.controls",
+     "title": "Map options",
+     "what": "Find a town, switch layers (contours, heat, hexagons, gaps, clusters) and start a site analysis."
+    },
+    {
+     "key": "geo.legend",
+     "title": "Legend",
+     "what": "Explains the layer you are looking at."
+    }
+   ]
+  },
+  {
+   "key": "research",
+   "title": "Market research",
+   "route": "/research",
+   "role": "viewer",
+   "summary": "Projects with 15 structured sections, evidence labels, linked sources with full metadata, market structure, SWOT",
+   "detail": "| Method | Path | Summary |\n| --- | --- | --- |\n| DELETE | `/api/v1/feasibility/{aid}` | Delete Assessment |\n| DELETE | `/api/v1/research/projects/{pid}/sources/{source_id}` | Unlink Source |\n| GET | `/api/v1/competitors` | Competitors |\n| GET | `/api/v1/competitors/compare` | Compare |\n| GET | `/api/v1/feasibility` | List Assessments |\n| GET | `/api/v1/feasibility/{aid}` | Get Assessment |\n| GET | `/api/v1/research/market-structure` | Market Structure |\n| GET | `/api/v1/research/projects` | List Projects |\n| GET | `/api/v1/research/projects/{pid}` | Get Project |\n| GET | `/api/v1/research/sections` | Research Sections |\n| GET | `/api/v1/swot` | List Swot |\n| GET | `/api/v1/swot/{sid}` | Get Swot |\n| PATCH | `/api/v1/sources/{source_id}` | Update Source |\n| POST | `/api/v1/feasibility` | Save Assessment |\n| POST | `/api/v1/feasibility/calculate` | Calculate |\n| POST | `/api/v1/research/projects` | Create Project |\n| POST | `/api/v1/research/projects/{pid}/sources` | Link Source |\n| POST | `/api/v1/sources` | Create Source |\n| POST | `/api/v1/swot` | Create Swot |\n| PUT | `/api/v1/competitors/{business_id}/profile` | Upsert Profile |\n| PUT | `/api/v1/research/projects/{pid}` | Update Project |\n| PUT | `/api/v1/swot/{sid}` | Update Swot |",
+   "detail_sources": [
+    "docs/API_DOCUMENTATION.md — Market & competitor intelligence"
+   ],
+   "panels": [
+    {
+     "key": "research.projects",
+     "title": "Research projects",
+     "what": "Projects with 15 structured sections, each labelled by where its evidence came from."
+    }
+   ]
+  },
+  {
+   "key": "competitors",
+   "title": "Competitor intelligence",
+   "route": "/competitors",
+   "role": "viewer",
+   "summary": "Competitors by category and distance, analyst profiles where unknowns stay \"Not available\", side-by-side comparison, positioning chart",
+   "detail": "| Method | Path | Summary |\n| --- | --- | --- |\n| DELETE | `/api/v1/feasibility/{aid}` | Delete Assessment |\n| DELETE | `/api/v1/research/projects/{pid}/sources/{source_id}` | Unlink Source |\n| GET | `/api/v1/competitors` | Competitors |\n| GET | `/api/v1/competitors/compare` | Compare |\n| GET | `/api/v1/feasibility` | List Assessments |\n| GET | `/api/v1/feasibility/{aid}` | Get Assessment |\n| GET | `/api/v1/research/market-structure` | Market Structure |\n| GET | `/api/v1/research/projects` | List Projects |\n| GET | `/api/v1/research/projects/{pid}` | Get Project |\n| GET | `/api/v1/research/sections` | Research Sections |\n| GET | `/api/v1/swot` | List Swot |\n| GET | `/api/v1/swot/{sid}` | Get Swot |\n| PATCH | `/api/v1/sources/{source_id}` | Update Source |\n| POST | `/api/v1/feasibility` | Save Assessment |\n| POST | `/api/v1/feasibility/calculate` | Calculate |\n| POST | `/api/v1/research/projects` | Create Project |\n| POST | `/api/v1/research/projects/{pid}/sources` | Link Source |\n| POST | `/api/v1/sources` | Create Source |\n| POST | `/api/v1/swot` | Create Swot |\n| PUT | `/api/v1/competitors/{business_id}/profile` | Upsert Profile |\n| PUT | `/api/v1/research/projects/{pid}` | Update Project |\n| PUT | `/api/v1/swot/{sid}` | Update Swot |",
+   "detail_sources": [
+    "docs/API_DOCUMENTATION.md — Market & competitor intelligence"
+   ],
+   "panels": [
+    {
+     "key": "competitors.list",
+     "title": "Competitor list",
+     "what": "Businesses in the chosen category, with distance from a place you pick."
+    },
+    {
+     "key": "competitors.positioning",
+     "title": "Positioning chart",
+     "what": "Where profiled competitors sit on price and range, where an analyst has entered them."
+    }
+   ]
+  },
+  {
+   "key": "feasibility",
+   "title": "Feasibility analysis",
+   "route": "/feasibility",
+   "role": "viewer",
+   "summary": "Deterministic server-side model: three scenarios, cash flow, break-even, payback, ROI, sensitivity (tornado); never computed by an LLM",
+   "detail": "The brief forbids LLM arithmetic. `services/feasibility.py` implements explicit formulas, returns them alongside the\nresults, and is covered by hand-calculated tests.",
+   "detail_sources": [
+    "docs/TECHNICAL_DECISIONS.md — TD-07 Feasibility is a deterministic engine, not an LLM"
+   ],
+   "panels": [
+    {
+     "key": "feasibility.inputs",
+     "title": "Inputs",
+     "what": "Your assumptions: customers, average bill, costs and investment. Labelled as assumptions."
+    },
+    {
+     "key": "feasibility.results",
+     "title": "Results",
+     "what": "Three scenarios, cash flow, break-even, payback, ROI and sensitivity, all calculated on the server."
+    },
+    {
+     "key": "feasibility.saved",
+     "title": "Saved assessments",
+     "what": "Earlier assessments you or colleagues saved."
+    }
+   ]
+  },
+  {
+   "key": "predictive",
+   "title": "Predictive analytics",
+   "route": "/predictive",
+   "role": "viewer",
+   "summary": "Commercial-activity model (scikit-learn, held-out test set vs baseline, cross-validation, permutation importance, versioned registry) and Holt-Winters forecasting from your CSV",
+   "detail": "**Question it answers:** given what else is in a ~500 m area (schools, clinics, banks, bus stops and so on), how many\nretail and food businesses would we expect there? Cells well below the expectation may be under-served; cells well\nabove it may be crowded.\n\n| Item | Value |\n| --- | --- |\n| Unit | ~500 m grid cell containing at least one mapped business |\n| Features | `n_school`, `n_college`, `n_hospital`, `n_clinic`, `n_pharmacy`, `n_bank`, `n_atm`, `n_transport`, `n_public_service`, `n_place_of_worship`, `n_fuel`, `dist_center_km` |\n| Target | Count of Retail + Food & Hospitality businesses; fitted on a `log1p` scale through `TransformedTargetRegressor`, so predictions and all metrics are in businesses per cell |\n| Candidates | Linear regression (scaled), random forest (300 trees), histogram gradient boosting (depth 4) |\n| Selection | Lowest mean 5-fold CV RMSE on the training split; the test split is never seen during selection |\n| Baseline | `DummyRegressor(strategy=\"mean\")`; if the model does not beat it on the test split, the first limitation says \"do not rely on it\" |\n| Signal | A cell is `below_expected` / `above_expected` when its residual is more than one test RMSE from zero |\n| Minimum data | 40 cells, else `422 insufficient_data` |\n| Reproducibility | Fixed seed; tests check that two trainings give the same metrics and a new version number |\n\n**Current result (Tenkasi, trained 2026-12-21 11:16 IST):** version 1, gradient boosting, 237 cells (189 train,\n48 test).\n\n| Metric (48 held-out cells) | Model | Mean baseline |\n| --- | --- | --- |\n| Mean absolute error | 0.459 | 0.578 |\n| Root mean squared error | 1.064 | 1.045 |\n| R² | −0.038 | 0.000 |\n\nThe model is closer on typical cells (lower MAE) but worse on the few cells with many shops (higher RMSE, negative\nR²). The platform's rule is RMSE against the baseline, so **it counts as not beating the baseline.** The Predictive\nanalytics page shows \"Does not beat the mean baseline… Do not rely on its predictions\", and the agents do not use its\nestimate. With only OpenStreetMap data, anchor counts explain little of how many shops a cell has; population or\nfootfall data is the most likely improvement.\n\nNote: training always makes the new version active, even when it fails the baseline. Its limitations say not to rely\n…",
+   "detail_sources": [
+    "docs/ML_PIPELINE_DOCUMENTATION.md — 1. Commercial activity model (`activity.py`)",
+    "docs/ML_PIPELINE_DOCUMENTATION.md — 2. Time-series forecast (`forecast.py`)"
+   ],
+   "panels": [
+    {
+     "key": "predictive.models",
+     "title": "Model registry",
+     "what": "Trained versions of the commercial-activity model and how each scored against a baseline."
+    },
+    {
+     "key": "predictive.forecast",
+     "title": "Forecast",
+     "what": "Holt-Winters forecasting from a CSV you provide."
+    }
+   ]
+  },
+  {
+   "key": "assistant",
+   "title": "AI research assistant",
+   "route": "/assistant",
+   "role": "viewer",
+   "summary": "Upload PDF/DOCX/TXT/CSV/XLSX; hybrid vector + keyword retrieval; answers cite passages and say when the documents don't cover the question",
+   "detail": "Vector similarity (pgvector HNSW, cosine) finds paraphrases; PostgreSQL full-text search finds exact terms such as\nplace names; RRF merges them without score calibration. A deterministic `lexical-hash-v1` embedding keeps the system\nusable and testable without Ollama.",
+   "detail_sources": [
+    "docs/TECHNICAL_DECISIONS.md — TD-10 Hybrid retrieval with reciprocal rank fusion"
+   ],
+   "panels": [
+    {
+     "key": "assistant.library",
+     "title": "Document library",
+     "what": "Documents you uploaded; they stay on this server."
+    },
+    {
+     "key": "assistant.ask",
+     "title": "Ask your documents",
+     "what": "Answers that quote passages from your documents, or say the documents don't cover it."
+    }
+   ]
+  },
+  {
+   "key": "agents",
+   "title": "Agent workspace",
+   "route": "/agents",
+   "role": "viewer",
+   "summary": "12 LangGraph agents under a supervisor; every tool call validated and logged; the database agent can only request changes, never make them",
+   "detail": "| Agent | Tools it calls | Output |\n| --- | --- | --- |\n| Supervisor | none (rules + optional LLM) | Intent, plan, final answer |\n| Research | `search_sources`, `answer_from_documents` | Sources and cited passages |\n| Data Collection | `count_businesses` | Competitor counts by category |\n| Data Validation | `check_provenance` | Verification status and source mix, warnings about coverage |\n| Market Analysis | `market_structure` | Industry, category and town breakdown |\n| Geographic Intelligence | `analyse_location` | Rings, nearest competitor, anchors, indicators |\n| Competitor Intelligence | `list_competitors` | Competitors with any analyst profiles |\n| Financial Feasibility | `run_feasibility` | Three scenarios, saved as an assessment |\n| Machine Learning | `predict_activity` | Expected vs recorded activity for the cell, with model metrics |\n| SWOT Analysis | none (rules over findings) | SWOT points, each with evidence type and basis, saved |\n| Report Generation | report builder | Saved report linked to the run |\n| Database Management | `database_health` | Health summary; files an approval request, never acts |\n\n- Tools are a fixed dictionary (`TOOLS` in `tools.py`). An agent cannot call anything else.\n- Each tool has a Pydantic argument model; arguments are validated before the call, and a validation failure is\n  recorded as a failed step, not retried with invented values.\n- Every call is written to `agent_steps` with input, output, error and duration, so a run can be audited step by step\n  in the Agent workspace.\n- A failing specialist does not stop the run. Its failure is listed in the recommendations and the rest continue.\n- Feasibility inputs the user did not state are filled from labelled illustrative defaults and listed under\n  \"Assumptions\", with a prompt to replace them.\n- The ML agent's estimate is used only if the active model beats its mean baseline on held-out data. Otherwise the\n  answer says the model was not used and why (regression test `test_ml_that_does_not_beat_baseline_is_not_used`).\n- The Database Management agent can only create an `approval_requests` row. An admin approves or rejects it under\n  Data pipelines → Approvals.\n- At most three runs can be queued or running at once (`busy` error otherwise); the graph's recursion limit is 60.",
+   "detail_sources": [
+    "docs/AI_AGENT_ARCHITECTURE.md — The 12 agents",
+    "docs/AI_AGENT_ARCHITECTURE.md — Tool guardrails"
+   ],
+   "panels": [
+    {
+     "key": "agents.composer",
+     "title": "New analysis",
+     "what": "Describe a question; a supervisor routes it to specialised agents."
+    },
+    {
+     "key": "agents.runs",
+     "title": "Runs",
+     "what": "Every run with each agent step and tool call it made."
+    }
+   ]
+  },
+  {
+   "key": "pipelines",
+   "title": "Data pipelines",
+   "route": "/pipelines",
+   "role": "viewer",
+   "summary": "OSM import (snapshot or live Overpass), daily data-quality scan, CSV import; run history with logs and rejected records; database health and approval queue",
+   "detail": "- **Area:** bounding box 8.80–9.40 °N, 77.15–77.62 °E. This is a rectangle around Tenkasi district, **not** the\n  official district boundary, so some records may fall just outside the district and some edges may be missing.\n- **Snapshot time:** OSM base timestamp 2026-12-21 04:14 UTC (recorded inside the file).\n- **Loaded:** 568 businesses and 255 named places after validation and de-duplication.\n- **Coverage:** OSM in this area is incomplete. Most records have no address, phone or opening hours. Of the 568\n  businesses, 549 have no town (`addr:city`) recorded, and the platform leaves that blank rather than filling in the\n  district name.\n- **Live refresh:** `python -m scripts.fetch_osm tenkasi` (without `--snapshot`) queries Overpass with a descriptive\n  User-Agent and backs off on failure. Overpass is a shared free service: run it rarely (the optional scheduler does\n  it weekly), never in a loop.\n\n| Method | Path | Summary |\n| --- | --- | --- |\n| DELETE | `/api/v1/reports/{rid}` | Delete Report |\n| GET | `/api/v1/approvals` | Approvals |\n| GET | `/api/v1/database/health` | Db Health |\n| GET | `/api/v1/pipelines` | List Pipelines |\n| GET | `/api/v1/pipelines/{key}/runs` | Pipeline Runs |\n| GET | `/api/v1/reports` | List Reports |\n| GET | `/api/v1/reports/types` | Report Types |\n| GET | `/api/v1/reports/{rid}` | Get Report |\n| GET | `/api/v1/reports/{rid}/export/{fmt}` | Export Report |\n| PATCH | `/api/v1/reports/{rid}` | Edit Report |\n| POST | `/api/v1/approvals/{aid}/decision` | Decide |\n| POST | `/api/v1/database/actions` | Db Action |\n| POST | `/api/v1/pipelines/csv_business_import/upload` | Csv Import |\n| POST | `/api/v1/pipelines/{key}/run` | Trigger |\n| POST | `/api/v1/reports` | Create Report |\n| POST | `/api/v1/reports/{rid}/regenerate` | Regenerate |",
+   "detail_sources": [
+    "docs/DATA_SOURCES.md — The Tenkasi extract",
+    "docs/API_DOCUMENTATION.md — Reports, pipelines & database"
+   ],
+   "panels": [
+    {
+     "key": "pipelines.pipelines",
+     "title": "Pipelines",
+     "what": "Imports and scans, their schedules and how each run went."
+    }
+   ]
+  },
+  {
+   "key": "reports",
+   "title": "Report studio",
+   "route": "/reports",
+   "role": "viewer",
+   "summary": "10 report types; preview, edit narrative, regenerate (versioned), export PDF/Excel/CSV",
+   "detail": "Pure Python, no headless browser. Noto fonts are embedded so the ₹ sign renders. Excel exports include native charts.",
+   "detail_sources": [
+    "docs/TECHNICAL_DECISIONS.md — TD-16 ReportLab for PDF, OpenPyXL for Excel"
+   ],
+   "panels": [
+    {
+     "key": "reports.generate",
+     "title": "Generate a report",
+     "what": "Pick a report type and its inputs; the report is built from data in the platform."
+    },
+    {
+     "key": "reports.history",
+     "title": "Report history",
+     "what": "Earlier reports and their versions, ready to preview or export."
+    }
+   ]
+  },
+  {
+   "key": "admin",
+   "title": "Administration",
+   "route": "/admin",
+   "role": "admin",
+   "summary": "Users and roles (admin, analyst, viewer), audit log",
+   "detail": "| Concern | Control |\n| --- | --- |\n| Passwords | Argon2id; minimum 12 characters; timing-equalised login with a dummy hash for unknown users |\n| Sessions | Signed JWT in `mm_session` cookie (`httpOnly`, `SameSite=Lax`, `Secure` when `COOKIE_SECURE=true`); `token_version` lets logout, role change and deactivation revoke every session |\n| CSRF | Cookie-authenticated writes must send `x-mm-csrf: 1` (a custom header a cross-site form cannot set) |\n| Brute force | Login limited to 10 attempts per 5 minutes per email+IP (in memory) |\n| Authorisation | Roles `viewer` < `analyst` < `admin`, enforced per route by `require_role`; the UI hides actions too |\n| Injection | SQLAlchemy ORM and bound parameters throughout; the one interpolated SQL fragment is a module constant |\n| Uploads | Type allow-list, PDF magic-byte check, size limit (`MAX_UPLOAD_MB`), SHA-256 de-duplication, stored outside the web root |\n| Secrets | Only in `.env` (git-ignored); `.env.example` has placeholders; the API never returns keys |\n| Headers | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` on both servers |\n| Audit | Logins, failed logins, every create/update/delete, verifications, approvals and pipeline runs go to `audit_logs` |\n| Agents | Tools are a fixed allow-list with Pydantic-validated arguments; the database agent can only file an approval request |\n| Network exposure | Dev servers and Docker ports bind to `127.0.0.1` only |",
+   "detail_sources": [
+    "docs/ARCHITECTURE.md — Security model"
+   ],
+   "panels": [
+    {
+     "key": "admin.users",
+     "title": "Users",
+     "what": "Accounts and roles: admin, analyst, viewer."
+    },
+    {
+     "key": "admin.audit",
+     "title": "Audit log",
+     "what": "Who did what and when."
+    }
+   ]
+  },
+  {
+   "key": "settings",
+   "title": "Settings",
+   "route": "/settings",
+   "role": "viewer",
+   "summary": "Your account, theme, and which AI models the platform is using.",
+   "detail": "`app/rag/llm.py` picks, in order: Ollama with `OLLAMA_CHAT_MODEL` if the server answers and the model is installed;\nan OpenAI-compatible endpoint if all three `EXTERNAL_LLM_*` settings are set; otherwise none. With none, intent falls\nback to rules only and the summary is omitted (`llm_backend: \"deterministic\"`). Tests run in this mode.",
+   "detail_sources": [
+    "docs/AI_AGENT_ARCHITECTURE.md — Language model backends"
+   ],
+   "panels": [
+    {
+     "key": "settings.ai-status",
+     "title": "AI status",
+     "what": "Which language model and embedding model the platform is using right now."
+    }
+   ]
+  }
+ ]
+}
