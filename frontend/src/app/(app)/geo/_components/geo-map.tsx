@@ -6,6 +6,7 @@ import { ContourLayer, HeatmapLayer, HexagonLayer } from "@deck.gl/aggregation-l
 import type { Layer, PickingInfo } from "@deck.gl/core";
 import { PolygonLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { MapboxOverlay } from "@deck.gl/mapbox";
+import { gridForZoom, type ContourGrid } from "./contour-grids";
 import * as maplibregl from "maplibre-gl";
 import { useTheme } from "next-themes";
 import * as React from "react";
@@ -55,6 +56,8 @@ export const GeoMap = React.forwardRef<MapHandle, {
   picking: boolean;
   onPick: (lat: number, lon: number) => void;
   onSelectPoint: (p: MapPoint) => void;
+  /** Called when zooming moves the contours to the other grid. */
+  onContourGrid?: (grid: ContourGrid) => void;
 }>(function GeoMap(props, ref) {
   const container = React.useRef<HTMLDivElement>(null);
   const { map } = useMapLibre(container, { center: props.center, zoom: 10.6, pitch: props.threeD ? 52 : 0, bearing: props.threeD ? -18 : 0 });
@@ -63,6 +66,17 @@ export const GeoMap = React.forwardRef<MapHandle, {
   const dark = resolvedTheme === "dark";
   const latest = React.useRef(props);
   React.useEffect(() => { latest.current = props; });
+  const [grid, setGrid] = React.useState<ContourGrid>(() => gridForZoom(10.6));
+
+  // Follow the zoom band (not every zoom step) so contours re-aggregate only when the grid changes.
+  React.useEffect(() => {
+    if (!map) return;
+    const sync = () => setGrid(gridForZoom(map.getZoom()));
+    sync();
+    map.on("zoomend", sync);
+    return () => { map.off("zoomend", sync); };
+  }, [map]);
+  React.useEffect(() => { latest.current.onContourGrid?.(grid); }, [grid]);
 
   React.useImperativeHandle(ref, () => ({
     flyTo: (lon, lat, zoom = 14.5) => map?.flyTo({ center: [lon, lat], zoom, essential: true }),
@@ -116,15 +130,15 @@ export const GeoMap = React.forwardRef<MapHandle, {
 
     if (props.mode === "contours") {
       L.push(new ContourLayer<MapPoint>({
-        id: "contours", data: pts, getPosition: pos, cellSize: 700, aggregation: "SUM", getWeight: 1, gpuAggregation: false,
+        id: `contours-${grid.cellM}`, data: pts, getPosition: pos, cellSize: grid.cellM, aggregation: "SUM", getWeight: 1, gpuAggregation: false,
         contours: [
-          { threshold: [2, 1000], color: [...teal, 26] },
-          { threshold: [6, 1000], color: [...teal, 34] },
-          { threshold: [15, 1000], color: [...teal, 46] },
-          { threshold: 2, color: [...teal, 150], strokeWidth: 1.5 },
-          { threshold: 6, color: [...teal, 210], strokeWidth: 2 },
-          { threshold: 15, color: [...ink, 220], strokeWidth: 2.5 },
-          { threshold: 30, color: [...ink, 255], strokeWidth: 3 },
+          { threshold: [grid.levels[0], 100000], color: [...teal, 40] },
+          { threshold: [grid.levels[1], 100000], color: [...teal, 52] },
+          { threshold: [grid.levels[2], 100000], color: [...teal, 68] },
+          { threshold: grid.levels[0], color: [...teal, 170], strokeWidth: 1.5 },
+          { threshold: grid.levels[1], color: [...teal, 220], strokeWidth: 2 },
+          { threshold: grid.levels[2], color: [...ink, 230], strokeWidth: 2.5 },
+          { threshold: grid.levels[3], color: [...ink, 255], strokeWidth: 3 },
         ],
       }));
     }
@@ -190,7 +204,7 @@ export const GeoMap = React.forwardRef<MapHandle, {
       }));
     }
     return L;
-  }, [props.points, props.mode, props.threeD, props.gaps, props.gapCellM, props.clusters, props.site, props.rings, props.highlightIds, props.pins, dark]);
+  }, [props.points, props.mode, props.threeD, props.gaps, props.gapCellM, props.clusters, props.site, props.rings, props.highlightIds, props.pins, dark, grid]);
 
   React.useEffect(() => {
     overlay?.setProps({

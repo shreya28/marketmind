@@ -14,7 +14,7 @@ marked PASS unless the command ran and exited 0. Failures seen along the way are
 | Migration drift | `alembic check` | No new upgrade operations detected | PASS |
 | Frontend types | `npx tsc --noEmit` | exit 0 | PASS |
 | Frontend lint | `npm run lint` | exit 0, no errors or warnings | PASS |
-| Frontend unit tests | `npx vitest run` | 4 files, 10 tests passed | PASS |
+| Frontend unit tests | `npx vitest run` | 5 files, 12 tests passed | PASS |
 | Production build | `npm run build` | Compiled successfully, all routes generated | PASS |
 | End-to-end | `npx playwright test` (desktop 1440×900 and Pixel 7) | 18 passed: 2 sign-in setups + 8 tests × 2 browsers (includes "no page scrolls sideways at 360 px") | PASS |
 | Container images | `docker compose --profile app build api web` | Both built (web 317 MB, API 1.09 GB) | PASS |

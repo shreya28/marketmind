@@ -9,7 +9,7 @@ figure carries a label saying where it came from: open data, a calculation, an a
 written by a language model.
 
 > **Status:** working local build, not deployed and not externally security-reviewed. On 2026-12-22: backend 74/74
-> tests, frontend 10/10 unit tests, Playwright 18/18 end-to-end checks on desktop and phone, Docker stack healthy, CI
+> tests, frontend 12/12 unit tests, Playwright 18/18 end-to-end checks on desktop and phone, Docker stack healthy, CI
 > green. Details and what is not tested: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 ## What it does

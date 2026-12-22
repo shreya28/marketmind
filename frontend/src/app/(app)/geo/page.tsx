@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 import { AnalysisPanel } from "./_components/analysis-panel";
 import type { Cluster, GapCell, LayerMode, MapHandle } from "./_components/geo-map";
+import { CONTOUR_GRIDS, contourHint, type ContourGrid } from "./_components/contour-grids";
 
 const GeoMap = dynamic(() => import("./_components/geo-map").then((m) => m.GeoMap), {
   ssr: false,
@@ -29,7 +30,7 @@ const GeoMap = dynamic(() => import("./_components/geo-map").then((m) => m.GeoMa
 });
 
 const MODES: { key: LayerMode; label: string; hint: string }[] = [
-  { key: "contours", label: "Contours", hint: "Density contours on a 700 m grid: lines at 2, 6, 15 and 30 businesses per cell. Nested rings mark denser centres." },
+  { key: "contours", label: "Contours", hint: contourHint(CONTOUR_GRIDS.district) },
   { key: "points", label: "Businesses", hint: "Every mapped business, coloured by industry." },
   { key: "heat", label: "Heat", hint: "Smoothed concentration of businesses." },
   { key: "hex", label: "Hexagons", hint: "Counts in 450 m hexagons; extruded in 3D." },
@@ -45,6 +46,7 @@ export default function GeoPage() {
   const mapRef = React.useRef<MapHandle>(null);
   const frame = React.useRef<HTMLDivElement>(null);
   const [mode, setMode] = React.useState<LayerMode>("contours");
+  const [contourGrid, setContourGrid] = React.useState<ContourGrid>(CONTOUR_GRIDS.district);
   const [threeD, setThreeD] = React.useState(true);
   const [industry, setIndustry] = React.useState("");
   const [target, setTarget] = React.useState("supermarket");
@@ -132,6 +134,7 @@ export default function GeoPage() {
             picking={picking}
             onPick={pick}
             onSelectPoint={(p) => window.open(`/directory/${p.id}`, "_self")}
+            onContourGrid={setContourGrid}
           />
         )}
 
@@ -167,7 +170,7 @@ export default function GeoPage() {
             <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-muted"><Layers className="size-3.5" />Show</p>
             <div className="grid grid-cols-3 gap-1">
               {MODES.map((m) => (
-                <Tooltip key={m.key} content={m.hint}>
+                <Tooltip key={m.key} content={m.key === "contours" ? contourHint(contourGrid) : m.hint}>
                   <button onClick={() => setMode(m.key)} aria-pressed={mode === m.key}
                     className={cn("h-8 cursor-pointer rounded-[8px] text-[12.5px] font-medium transition-colors", mode === m.key ? "bg-primary text-primary-ink" : "bg-sunken text-ink-2 hover:text-ink")}>
                     {m.label}
@@ -212,6 +215,8 @@ export default function GeoPage() {
         <div className="absolute bottom-8 left-3 z-10 max-w-[min(520px,calc(100%-1.5rem))] rounded-[12px] border border-line bg-surface/95 px-3 py-2 shadow-md backdrop-blur">
           {mode === "gaps" ? (
             <p className="flex items-center gap-2 text-[12px] text-ink-2"><span className="size-3 rounded-[3px] border border-ochre bg-ochre/50" />No {targetLabel.toLowerCase()} in a busy 1 km cell ({num(gaps.data?.cells.length ?? 0)} cells). Leads, not proof of demand.</p>
+          ) : mode === "contours" ? (
+            <p className="text-[12px] text-ink-2">{contourHint(contourGrid)}</p>
           ) : mode === "hex" || mode === "heat" ? (
             <p className="text-[12px] text-ink-2">Darker {mode === "hex" ? "and taller hexagons hold" : "areas hold"} more businesses.</p>
           ) : (

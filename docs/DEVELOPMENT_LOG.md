@@ -80,3 +80,6 @@ done (IST).
   Cards may now shrink in grids, table scroll containers clip their own content, and the assistant's status badges
   wrap. A new end-to-end check fails if any main page scrolls sideways at 360 px. The agent activity chart now shows
   whole-number counts on its axis.
+- **Map contours at district zoom.** On the 700 m grid the contours were about 7 px wide when the map opened on the
+  whole district, so they read as nothing. Below zoom 11.5 they now use a 2 km grid (levels 2, 5, 15 and 30 per
+  cell, chosen from the Tenkasi counts) and switch to 700 m when zoomed in; the legend names the grid in use.
