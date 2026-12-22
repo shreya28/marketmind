@@ -182,7 +182,7 @@ export default function CompetitorsPage() {
         )}
       </div>
 
-      <Card className="mt-4">
+      <Card className="mt-4" data-scout-panel="competitors.list">
         <CardHeader
           title={`${categoryLabel} competitors`}
           description="Select two to four rows to compare them side by side."
@@ -191,7 +191,7 @@ export default function CompetitorsPage() {
               <>
                 <span className="tabular text-[13px] text-muted">{selected.length} selected</span>
                 <Button variant="ghost" size="sm" onClick={() => setSelected([])}><X />Clear</Button>
-                <Button size="sm" disabled={selected.length < 2} onClick={() => setComparing(true)}><Columns3 />Compare</Button>
+                <Button size="sm" disabled={selected.length < 2} data-scout-react="compare" onClick={() => setComparing(true)}><Columns3 />Compare</Button>
               </>
             ) : undefined
           }
@@ -220,7 +220,7 @@ export default function CompetitorsPage() {
         </div>
       </Card>
 
-      <Card className="mt-4">
+      <Card className="mt-4" data-scout-panel="competitors.positioning">
         <CardHeader icon={<ScatterIcon />} title="Positioning map" description="Price level against breadth of range, for competitors whose profile records both." />
         <CardBody>
           <Notice className="mb-4">

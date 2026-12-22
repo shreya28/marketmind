@@ -149,7 +149,7 @@ export default function SettingsPage() {
           <About />
         </div>
         <div className="space-y-4">
-          <AiStatusCard />
+          <div data-scout-panel="settings.ai-status"><AiStatusCard /></div>
           <Privacy />
         </div>
       </div>

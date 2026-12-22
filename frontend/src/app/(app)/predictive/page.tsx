@@ -101,6 +101,7 @@ export default function PredictiveAnalyticsPage() {
             </Notice>
           )}
 
+          <div data-scout-panel="predictive.models">
           <ModelRegistry
             models={models.data}
             loading={models.isLoading}
@@ -117,6 +118,7 @@ export default function PredictiveAnalyticsPage() {
               ) : undefined
             }
           />
+          </div>
 
           {train.isPending && (
             <Notice>Training compares three algorithms with cross-validation, then scores the winner on held-out cells. This can take up to a minute.</Notice>
@@ -127,7 +129,7 @@ export default function PredictiveAnalyticsPage() {
           <PredictionsTable regionId={region?.id} hasModels={list.length > 0} />
         </TabsContent>
 
-        <TabsContent value="forecast">
+        <TabsContent value="forecast" data-scout-panel="predictive.forecast">
           <ForecastPanel />
         </TabsContent>
       </Tabs>

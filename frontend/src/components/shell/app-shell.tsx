@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { ChevronsLeft, LogOut, Menu, Moon, Sun, UserRound, X } from "lucide-react";
+import { ChevronsLeft, Compass, LogOut, Map, Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -13,6 +13,9 @@ import { Skeleton, Tooltip } from "@/components/ui/misc";
 import { useCan, useLogout, useMe } from "@/hooks/use-auth";
 import { useRegion } from "@/hooks/use-region";
 import { cn } from "@/lib/utils";
+import { Scout } from "@/components/scout/scout";
+import { setPrefs as setScoutPrefs, useScoutPrefs } from "@/components/scout/prefs";
+import { requestTour } from "@/components/scout/bus";
 
 import { Logo } from "./logo";
 import { NAV } from "./nav";
@@ -65,6 +68,7 @@ function UserMenu() {
   const { data: me } = useMe();
   const logout = useLogout();
   const { resolvedTheme, setTheme } = useTheme();
+  const scout = useScoutPrefs();
   if (!me) return <Skeleton className="size-8 rounded-full" />;
   const initials = me.full_name.split(/\s+/).map((s) => s[0]).slice(0, 2).join("").toUpperCase();
   return (
@@ -89,6 +93,19 @@ function UserMenu() {
             <Link href="/settings" className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken">
               <UserRound className="size-4" />Settings
             </Link>
+          </Dropdown.Item>
+          <Dropdown.Item
+            onSelect={() => requestTour("all")}
+            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
+          >
+            <Map className="size-4" />Take a tour
+          </Dropdown.Item>
+          <Dropdown.Item
+            onSelect={() => setScoutPrefs({ hidden: !scout.hidden })}
+            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
+          >
+            <Compass className="size-4" />
+            {scout.hidden ? "Show Scout, the guide" : "Hide Scout, the guide"}
           </Dropdown.Item>
           <Dropdown.Item
             onSelect={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
@@ -185,6 +202,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ) : <Skeleton className="h-5 w-40" />}
           </div>
           <div className="ml-auto flex items-center gap-1.5">
+            <Tooltip content="Scout walks you through every page and explains each panel">
+              <Button variant="ghost" size="sm" data-testid="take-tour" onClick={() => requestTour("all")} aria-label="Take a tour">
+                <Compass /><span className="hidden sm:inline">Take a tour</span>
+              </Button>
+            </Tooltip>
             <Tooltip content={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
               <Button variant="ghost" size="icon-sm" aria-label="Toggle colour theme" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
                 {resolvedTheme === "dark" ? <Sun /> : <Moon />}
@@ -195,6 +217,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>
+      <Scout />
     </div>
   );
 }

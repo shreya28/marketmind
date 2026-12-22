@@ -44,10 +44,12 @@ export default function AssistantPage() {
         meta={<AiStatusLine />}
       />
       <div className="grid items-start gap-4 xl:grid-cols-[380px_1fr]">
-        <div className="xl:sticky xl:top-4">
+        <div className="xl:sticky xl:top-4" data-scout-panel="assistant.library">
           <DocumentLibrary selected={selected} onSelectedChange={setSelected} />
         </div>
-        <AskPanel documentIds={selected} hasDocuments={docs.isLoading || docs.isError || hasReady} />
+        <div className="min-w-0" data-scout-panel="assistant.ask">
+          <AskPanel documentIds={selected} hasDocuments={docs.isLoading || docs.isError || hasReady} />
+        </div>
       </div>
     </>
   );

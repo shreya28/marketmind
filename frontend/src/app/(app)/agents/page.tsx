@@ -51,8 +51,8 @@ function AgentWorkspace() {
         <TabsContent value="workspace">
           <div className="grid items-start gap-4 xl:grid-cols-[400px_1fr]">
             <div className="space-y-4">
-              <Composer onStarted={setPicked} />
-              <RunsList selectedId={selectedId} onSelect={setPicked} />
+              <div data-scout-panel="agents.composer"><Composer onStarted={setPicked} /></div>
+              <div data-scout-panel="agents.runs"><RunsList selectedId={selectedId} onSelect={setPicked} /></div>
             </div>
             <div className="min-w-0">
               {selectedId !== null ? (

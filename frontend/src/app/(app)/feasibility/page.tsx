@@ -24,6 +24,7 @@ import { InputsForm } from "./_components/inputs-form";
 import type { Place } from "./_components/place-search";
 import { Results } from "./_components/results";
 import { SavedList } from "./_components/saved-list";
+import { scoutSignal } from "@/components/scout/bus";
 
 /** Field errors from a 422, plus any model-level message (which has no field) under `_form`. */
 function formErrors(err: unknown): Record<string, string> {
@@ -99,6 +100,7 @@ function Feasibility() {
       setResult(r);
       setCalculated(v);
       setOpenId(null);
+      scoutSignal("feasibility:calculated");
     },
     onError: (err) => toast.error(`Couldn't calculate: ${errorMessage(err)}`),
   });
@@ -162,7 +164,7 @@ function Feasibility() {
       />
 
       <div className="grid items-start gap-4 xl:grid-cols-[440px_minmax(0,1fr)]">
-        <div className="xl:sticky xl:top-4">
+        <div className="xl:sticky xl:top-4" data-scout-panel="feasibility.inputs">
           <InputsForm
             values={values}
             onChange={(k, v) => { setValues((cur) => ({ ...cur, [k]: v })); setClientErrors((cur) => { const n = { ...cur }; delete n[k]; return n; }); }}
@@ -179,7 +181,7 @@ function Feasibility() {
           />
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0" data-scout-panel="feasibility.results">
           {calc.isPending && !result ? (
             <div className="space-y-4">
               <Skeleton className="h-28 rounded-[14px]" />
@@ -207,7 +209,7 @@ function Feasibility() {
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6" data-scout-panel="feasibility.saved">
         <SavedList canEdit={canEdit} openId={openId} onOpen={openSaved} />
       </div>
 

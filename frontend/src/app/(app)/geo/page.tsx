@@ -16,6 +16,7 @@ import { Skeleton, Tooltip } from "@/components/ui/misc";
 import { ErrorState } from "@/components/ui/states";
 import { useRegion, useTaxonomy } from "@/hooks/use-region";
 import { api } from "@/lib/api";
+import { useScoutCommands } from "@/components/scout/bus";
 import { num } from "@/lib/format";
 import type { Indicator, LocationAnalysis, MapPoint } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,23 @@ export default function GeoPage() {
   const [compareOpen, setCompareOpen] = React.useState(false);
   const [full, setFull] = React.useState(false);
   const [search, setSearch] = React.useState("");
+
+  // Scout's view-only commands: filters, layer, 2D/3D and flying to a town. Nothing here writes data.
+  useScoutCommands("geo", (a) => {
+    if (a.name === "apply_filters") {
+      if (a.filters.industry !== undefined) setIndustry(a.filters.industry);
+      if (a.filters.category !== undefined) setTarget(a.filters.category);
+    }
+    if (a.name === "set_map_view") {
+      if (a.layer) setMode(a.layer);
+      if (a.view) setThreeD(a.view === "3d");
+      if (a.place_id) {
+        api.get<{ latitude: number; longitude: number }>(`/scout/places/${a.place_id}`)
+          .then((p) => mapRef.current?.flyTo(p.longitude, p.latitude, a.zoom ?? 13))
+          .catch(() => undefined);
+      }
+    }
+  });
 
   const points = useQuery({
     queryKey: ["geo-points", region?.id, industry],
@@ -116,7 +134,7 @@ export default function GeoPage() {
       />
       {points.isError && <ErrorState error={points.error} onRetry={() => points.refetch()} className="mb-4" />}
 
-      <div ref={frame} className={cn("relative overflow-hidden rounded-[16px] border border-line bg-sunken shadow-sm", full ? "h-screen rounded-none" : "h-[calc(100vh-15rem)] min-h-[560px]")}>
+      <div ref={frame} data-scout-panel="geo.map" data-scout-react="map" className={cn("relative overflow-hidden rounded-[16px] border border-line bg-sunken shadow-sm", full ? "h-screen rounded-none" : "h-[calc(100vh-15rem)] min-h-[560px]")}>
         {region && (
           <GeoMap
             ref={mapRef}
@@ -145,7 +163,7 @@ export default function GeoPage() {
         </Button>
 
         {/* Control panel */}
-        <div id="map-options" className={cn(
+        <div id="map-options" data-scout-panel="geo.controls" className={cn(
           "absolute top-14 left-3 z-10 w-[min(340px,calc(100%-1.5rem))] space-y-2.5 rounded-[14px] border border-line bg-surface/95 p-3 shadow-md backdrop-blur sm:top-3 sm:block",
           panelOpen ? "block" : "hidden",
         )}>
@@ -190,7 +208,7 @@ export default function GeoPage() {
           </div>
           <p className="-mt-1 text-[11.5px] text-muted">The second list sets the business type for gaps and site analysis.</p>
           <div className="flex gap-2">
-            <Button size="sm" variant={picking ? "primary" : "subtle"} className="flex-1" onClick={() => { if (!picking) setPanelOpen(false); setPicking((p) => !p); }}>
+            <Button size="sm" variant={picking ? "primary" : "subtle"} className="flex-1" data-scout-react="analyse-site" onClick={() => { if (!picking) setPanelOpen(false); setPicking((p) => !p); }}>
               <Crosshair />{picking ? "Click the map" : "Analyse a site"}
             </Button>
             {pins.length >= 2 && (
@@ -212,7 +230,7 @@ export default function GeoPage() {
         </div>
 
         {/* Legend */}
-        <div className="absolute bottom-8 left-3 z-10 max-w-[min(520px,calc(100%-1.5rem))] rounded-[12px] border border-line bg-surface/95 px-3 py-2 shadow-md backdrop-blur">
+        <div data-scout-panel="geo.legend" className="absolute bottom-8 left-3 z-10 max-w-[min(520px,calc(100%-1.5rem))] rounded-[12px] border border-line bg-surface/95 px-3 py-2 shadow-md backdrop-blur">
           {mode === "gaps" ? (
             <p className="flex items-center gap-2 text-[12px] text-ink-2"><span className="size-3 rounded-[3px] border border-ochre bg-ochre/50" />No {targetLabel.toLowerCase()} in a busy 1 km cell ({num(gaps.data?.cells.length ?? 0)} cells). Leads, not proof of demand.</p>
           ) : mode === "contours" ? (

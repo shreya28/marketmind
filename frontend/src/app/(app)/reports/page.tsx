@@ -42,10 +42,12 @@ function ReportsPageInner() {
       />
       <div className="grid items-start gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
         <div className="space-y-4">
+          <div data-scout-panel="reports.generate">
           {can("analyst") ? <GeneratePanel onCreated={(r) => open(r.id)} /> : (
             <Notice>You can read and export reports. Generating and editing them needs the analyst role.</Notice>
           )}
-          <ReportHistory selectedId={id} onSelect={(rid) => open(rid)} />
+          </div>
+          <div data-scout-panel="reports.history"><ReportHistory selectedId={id} onSelect={(rid) => open(rid)} /></div>
         </div>
 
         <div className="min-w-0">

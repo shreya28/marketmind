@@ -54,7 +54,7 @@ function PipelinesPageInner() {
           <TabsTrigger value="health"><Activity />Database health</TabsTrigger>
           <TabsTrigger value="approvals"><ClipboardCheck />Approvals</TabsTrigger>
         </TabsList>
-        <TabsContent value="pipelines"><PipelinesTab /></TabsContent>
+        <TabsContent value="pipelines" data-scout-panel="pipelines.pipelines"><PipelinesTab /></TabsContent>
         <TabsContent value="health">
           {me.isLoading ? <Skeleton className="h-64" /> : can("analyst") ? <HealthTab /> : analystOnly}
         </TabsContent>

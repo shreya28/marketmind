@@ -174,3 +174,31 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Scout, the guide (components/scout). Brass compass in light mode, a softer moonlit one in dark mode. */
+:root {
+  --scout-ring: #b08a3e;
+  --scout-dial: #f3e9d2;
+  --scout-tick: #b08a3e;
+  --scout-glass: #fffdf7;
+  --scout-glint: #ffffff;
+  --scout-face-ink: #15233b;
+  --scout-cheek: #e8b4a8;
+  --scout-needle: #b4453a;
+  --scout-needle-tail: #2e6e68;
+  --scout-shadow: rgba(21, 35, 59, 0.14);
+  --scout-zzz: #6b7587;
+}
+.dark {
+  --scout-ring: #c9a35a;
+  --scout-dial: #22314d;
+  --scout-tick: #c9a35a;
+  --scout-glass: #e9edf3;
+  --scout-glint: #ffffff;
+  --scout-face-ink: #101a2c;
+  --scout-cheek: #d99c90;
+  --scout-needle: #e0675b;
+  --scout-needle-tail: #5fb3a9;
+  --scout-shadow: rgba(0, 0, 0, 0.4);
+  --scout-zzz: #8b97aa;
+}

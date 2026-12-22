@@ -17,6 +17,7 @@ import { useCan } from "@/hooks/use-auth";
 import { api, download, errorMessage } from "@/lib/api";
 import { date, dateTime, num, titleCase } from "@/lib/format";
 import type { Report, ReportSection, Verification } from "@/lib/types";
+import { scoutSignal } from "@/components/scout/bus";
 
 const VERIFICATIONS = new Set(["verified", "unverified", "needs_review", "rejected"]);
 const LOCK_NOTE = "Tables and charts are calculated from the data and locked, so figures cannot drift from their source. Regenerate the report to refresh them.";
@@ -63,6 +64,7 @@ export function ReportDocument({ report, onDeleted }: { report: Report; onDelete
     setExporting(fmt);
     try {
       await download(`/reports/${report.id}/export/${fmt}`, `report-${report.id}.${fmt}`);
+      scoutSignal("report:exported");
     } catch (err) {
       toast.error(`Couldn't export: ${errorMessage(err)}`);
     } finally {

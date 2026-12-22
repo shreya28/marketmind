@@ -10,7 +10,7 @@ export function EmptyState({
   icon: Icon, title, children, action, className,
 }: { icon?: LucideIcon; title: string; children?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("mx-auto flex max-w-md flex-col items-center text-center", className)}>
+    <div data-scout-empty="" className={cn("mx-auto flex max-w-md flex-col items-center text-center", className)}>
       {Icon && (
         <div className="contours mb-4 grid size-14 place-items-center rounded-full border border-line bg-surface-2 text-primary">
           <Icon className="size-6" />

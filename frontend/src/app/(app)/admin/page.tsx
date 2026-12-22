@@ -30,8 +30,8 @@ export default function AdminPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          <UsersPanel />
-          <AuditPanel />
+          <div data-scout-panel="admin.users"><UsersPanel /></div>
+          <div data-scout-panel="admin.audit"><AuditPanel /></div>
         </div>
       )}
     </>

@@ -136,8 +136,8 @@ function DirectoryInner() {
         }
       />
 
-      <Card>
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-line p-3">
+      <Card data-scout-panel="directory.table">
+        <div data-scout-panel="directory.filters" className="flex flex-wrap items-center gap-2.5 border-b border-line p-3">
           <div className="relative min-w-56 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
             <Input aria-label="Search businesses" placeholder="Search by name, address or locality" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />

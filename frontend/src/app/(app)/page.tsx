@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/misc";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { useRegion, useTaxonomy } from "@/hooks/use-region";
 import { api } from "@/lib/api";
+import { useScoutCommands } from "@/components/scout/bus";
 import { date, duration, num, relative, titleCase } from "@/lib/format";
 import type { Verification } from "@/lib/types";
 
@@ -52,6 +53,11 @@ export default function OverviewPage() {
   const { data: tax } = useTaxonomy();
   const [industry, setIndustry] = React.useState("");
   const [verification, setVerification] = React.useState("");
+  useScoutCommands("overview", (a) => {
+    if (a.name !== "apply_filters") return;
+    if (a.filters.industry !== undefined) setIndustry(a.filters.industry);
+    if (a.filters.verification !== undefined) setVerification(a.filters.verification);
+  });
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
 
@@ -78,7 +84,7 @@ export default function OverviewPage() {
         }
       />
 
-      <div className="mb-6 flex flex-wrap items-end gap-2.5 rounded-[14px] border border-line bg-surface-2 p-3">
+      <div data-scout-panel="overview.filters" className="mb-6 flex flex-wrap items-end gap-2.5 rounded-[14px] border border-line bg-surface-2 p-3">
         <label className="flex flex-col gap-1 text-[12px] text-muted">
           Industry
           <NativeSelect value={industry} onChange={(e) => setIndustry(e.target.value)} className="w-48">
@@ -112,7 +118,7 @@ export default function OverviewPage() {
 
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} className="mb-6" />}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div data-scout-panel="overview.kpis" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {d ? (
           <>
             <Kpi label="Businesses mapped" icon={Building2} value={num(d.kpis.businesses)}
@@ -139,13 +145,13 @@ export default function OverviewPage() {
       )}
 
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.15fr_1fr]">
-        <Card>
+        <Card data-scout-panel="overview.business-mix">
           <CardHeader title="Business mix" description="Active records by industry" />
           <CardBody>
             {d ? (d.by_industry.length ? <Donut data={d.by_industry} /> : <EmptyState title="No businesses match these filters" />) : <Skeleton className="h-48" />}
           </CardBody>
         </Card>
-        <Card>
+        <Card data-scout-panel="overview.clusters">
           <CardHeader title="Where businesses cluster" description="Records within 2.5 km of each town centre" />
           <CardBody>
             {d ? <RankedBars data={d.by_town} label="Businesses" /> : <Skeleton className="h-56" />}
@@ -214,7 +220,7 @@ export default function OverviewPage() {
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Card>
+        <Card data-scout-panel="overview.recent">
           <CardHeader title="Recently added" action={<Button asChild variant="ghost" size="sm"><Link href="/directory?sort=-created_at">Directory</Link></Button>} />
           <ul className="divide-y divide-line border-t border-line">
             {d?.recent_added.map((b) => (

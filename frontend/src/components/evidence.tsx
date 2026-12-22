@@ -21,7 +21,7 @@ export function EvidenceBadge({ type, className }: { type: EvidenceType | string
   const Icon = e.icon;
   return (
     <Tooltip content={e.hint}>
-      <span className={className}>
+      <span className={className} data-scout-react="evidence">
         <Badge tone={e.tone}><Icon />{e.label}</Badge>
       </span>
     </Tooltip>

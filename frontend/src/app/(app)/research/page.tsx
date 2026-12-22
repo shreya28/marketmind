@@ -48,7 +48,7 @@ export default function ResearchPage() {
           <TabsTrigger value="swot"><Grid2x2 />SWOT analyses</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="projects">
+        <TabsContent value="projects" data-scout-panel="research.projects">
           <div className="mb-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
             {([["", "All"], ["draft", "Draft"], ["in_review", "In review"], ["final", "Final"]] as const).map(([v, label]) => (
               <Button key={v} size="sm" variant={statusFilter === v ? "subtle" : "ghost"} aria-pressed={statusFilter === v}
