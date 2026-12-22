@@ -23,7 +23,7 @@ const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
 
 function ItemList({ items }: { items: string[] }) {
   if (!items.length) return <NotAvailable />;
-  return <ul className="list-disc space-y-0.5 pl-5 text-[13.5px] text-ink">{items.map((s) => <li key={s}>{s}</li>)}</ul>;
+  return <ul className="list-disc space-y-0.5 pl-5 text-[15.5px] text-ink">{items.map((s) => <li key={s}>{s}</li>)}</ul>;
 }
 
 /** View or edit a competitor's profile. Fields left blank stay "Not available". Mount only while open. */
@@ -68,7 +68,7 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
   const errs = fieldErrors(save.error);
 
   const header = (
-    <div className="mb-5 grid gap-3 rounded-[12px] border border-line bg-surface-2 p-4 text-[13px] sm:grid-cols-2">
+    <div className="mb-5 grid gap-3 rounded-[12px] border border-line bg-surface-2 p-4 text-[15px] sm:grid-cols-2">
       <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
         <Badge tone="outline">{row.category_label}</Badge>
         <VerificationBadge status={row.verification_status} />
@@ -76,7 +76,7 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
         {row.distance_m !== undefined && <span className="tabular text-muted">{metres(row.distance_m)} from the chosen place</span>}
       </div>
       <div>
-        <p className="text-[12px] text-muted">Website</p>
+        <p className="text-[14px] text-muted">Website</p>
         {row.website ? (
           <a href={row.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all text-primary hover:underline">
             {row.website.replace(/^https?:\/\//, "")}<ExternalLink className="size-3 shrink-0" aria-label="Opens in a new tab" />
@@ -84,10 +84,10 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
         ) : <NotAvailable />}
       </div>
       <div>
-        <p className="text-[12px] text-muted">Opening hours</p>
+        <p className="text-[14px] text-muted">Opening hours</p>
         {row.opening_hours ? <p className="text-ink">{row.opening_hours}</p> : <NotAvailable />}
       </div>
-      <p className="text-[12px] text-muted sm:col-span-2">Website and opening hours come from the directory record, not this profile.</p>
+      <p className="text-[14px] text-muted sm:col-span-2">Website and opening hours come from the directory record, not this profile.</p>
     </div>
   );
 
@@ -96,14 +96,14 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
       <Dialog open onOpenChange={(o) => !o && onClose()} size="lg" title={row.name} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
         {header}
         <dl className="grid gap-4 sm:grid-cols-2">
-          <div><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Strengths</dt><dd><ItemList items={row.strengths} /></dd></div>
-          <div><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Weaknesses</dt><dd><ItemList items={row.weaknesses} /></dd></div>
-          <div><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Products and services</dt><dd><ItemList items={row.products_services} /></dd></div>
-          <div><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Price level</dt><dd><PriceLevel level={row.price_level} verified={row.price_verified} /></dd></div>
-          <div><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Value positioning</dt><dd className="tabular">{row.positioning_value ?? <NotAvailable />}</dd></div>
-          <div><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Range positioning</dt><dd className="tabular">{row.positioning_range ?? <NotAvailable />}</dd></div>
+          <div><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Strengths</dt><dd><ItemList items={row.strengths} /></dd></div>
+          <div><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Weaknesses</dt><dd><ItemList items={row.weaknesses} /></dd></div>
+          <div><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Products and services</dt><dd><ItemList items={row.products_services} /></dd></div>
+          <div><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Price level</dt><dd><PriceLevel level={row.price_level} verified={row.price_verified} /></dd></div>
+          <div><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Value positioning</dt><dd className="tabular">{row.positioning_value ?? <NotAvailable />}</dd></div>
+          <div><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Range positioning</dt><dd className="tabular">{row.positioning_range ?? <NotAvailable />}</dd></div>
           <div className="sm:col-span-2">
-            <dt className="mb-1 text-[12.5px] font-medium text-ink-2">Online presence</dt>
+            <dt className="mb-1 text-[14.5px] font-medium text-ink-2">Online presence</dt>
             <dd className="flex flex-wrap gap-1.5">
               {PRESENCE_KEYS.map((k) => {
                 const v = presence[k.key];
@@ -111,7 +111,7 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
               })}
             </dd>
           </div>
-          <div className="sm:col-span-2"><dt className="mb-1 text-[12.5px] font-medium text-ink-2">Notes</dt><dd className="whitespace-pre-line text-[13.5px]">{row.notes || <NotAvailable />}</dd></div>
+          <div className="sm:col-span-2"><dt className="mb-1 text-[14.5px] font-medium text-ink-2">Notes</dt><dd className="whitespace-pre-line text-[15.5px]">{row.notes || <NotAvailable />}</dd></div>
         </dl>
       </Dialog>
     );
@@ -151,10 +151,10 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
           </NativeSelect>
         </Field>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-ink-2" id="cp-verified-label">Verified price</span>
+          <span className="text-[15px] font-medium text-ink-2" id="cp-verified-label">Verified price</span>
           <div className="flex h-9 items-center gap-2.5">
             <Switch aria-labelledby="cp-verified-label" checked={!!price && priceVerified} disabled={!price} onCheckedChange={setPriceVerified} />
-            <span className="text-[12.5px] text-muted">{price ? "Checked against observed prices or a menu" : "Set a price level first"}</span>
+            <span className="text-[14.5px] text-muted">{price ? "Checked against observed prices or a menu" : "Set a price level first"}</span>
           </div>
         </div>
         <Field label="Value positioning" htmlFor="cp-value" hint="0 (basic) to 10 (premium experience). Your judgement; blank if unknown." error={errs.positioning_value}>
@@ -164,12 +164,12 @@ export function ProfileDialog({ row, canEdit, onClose }: { row: CompetitorRow; c
           <Input type="number" min={0} max={10} step={0.5} inputMode="decimal" value={range} onChange={(e) => setRange(e.target.value)} />
         </Field>
         <fieldset className="md:col-span-2">
-          <legend className="mb-2 text-[13px] font-medium text-ink-2">Online presence</legend>
+          <legend className="mb-2 text-[15px] font-medium text-ink-2">Online presence</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {PRESENCE_KEYS.map((k) => {
               const v = presence[k.key];
               return (
-                <label key={k.key} className="flex items-center justify-between gap-3 rounded-[10px] border border-line px-3 py-1.5 text-[13px] text-ink-2">
+                <label key={k.key} className="flex items-center justify-between gap-3 rounded-[10px] border border-line px-3 py-1.5 text-[15px] text-ink-2">
                   {k.label}
                   <NativeSelect className="w-36" value={v === true ? "yes" : v === false ? "no" : ""}
                     onChange={(e) => {

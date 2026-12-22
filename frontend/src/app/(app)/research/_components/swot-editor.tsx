@@ -111,23 +111,23 @@ export function SwotEditor({
         {QUADRANTS.map((q) => (
           <section key={q.key} className="rounded-[12px] border border-line bg-surface-2 p-4" aria-labelledby={`q-${q.key}`}>
             <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h3 id={`q-${q.key}`} className="text-[14px] font-semibold text-ink">{q.title}</h3>
-              <span className="text-[12px] text-muted">{q.hint}</span>
+              <h3 id={`q-${q.key}`} className="text-[16px] font-semibold text-ink">{q.title}</h3>
+              <span className="text-[14px] text-muted">{q.hint}</span>
             </div>
             {readOnly ? (
               quads[q.key].length ? (
                 <ul className="space-y-2.5">
                   {quads[q.key].map((it, i) => (
-                    <li key={i} className="text-[13.5px] leading-5 text-ink">
+                    <li key={i} className="text-[15.5px] leading-5 text-ink">
                       <div className="flex items-start justify-between gap-2">
                         <span>{it.text}</span>
                         <EvidenceBadge type={it.evidence_type} className="shrink-0" />
                       </div>
-                      {it.basis && <p className="mt-0.5 text-[12.5px] text-muted">Basis: {it.basis}</p>}
+                      {it.basis && <p className="mt-0.5 text-[14.5px] text-muted">Basis: {it.basis}</p>}
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-[13px] text-muted">Nothing recorded.</p>
+              ) : <p className="text-[15px] text-muted">Nothing recorded.</p>
             ) : (
               <div className="space-y-3">
                 {quads[q.key].map((it, i) => (

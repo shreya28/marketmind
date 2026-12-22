@@ -34,7 +34,7 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
         if (!items.length) return null;
         return (
           <div key={gi} className={cn(gi > 0 && "mt-5")}>
-            {group.label && !collapsed && <p className="mb-1.5 px-2.5 text-[11.5px] font-medium text-muted/90">{group.label}</p>}
+            {group.label && !collapsed && <p className="mb-1.5 px-2.5 text-[13.5px] font-medium text-muted/90">{group.label}</p>}
             {group.label && collapsed && <div className="mx-2.5 mb-2 border-t border-line" />}
             <ul className="space-y-0.5">
               {items.map((item) => {
@@ -45,7 +45,7 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group flex h-9 items-center gap-2.5 rounded-[9px] px-2.5 text-[13.5px] transition-colors",
+                      "group flex h-9 items-center gap-2.5 rounded-[9px] px-2.5 text-[15.5px] transition-colors",
                       active ? "bg-surface font-medium text-ink shadow-sm ring-1 ring-line" : "text-ink-2 hover:bg-surface/70 hover:text-ink",
                       collapsed && "justify-center px-0",
                     )}
@@ -75,47 +75,47 @@ function UserMenu() {
     <Dropdown.Root>
       <Dropdown.Trigger asChild>
         <button className="flex cursor-pointer items-center gap-2 rounded-full py-0.5 pr-2 pl-0.5 hover:bg-sunken" aria-label="Account menu">
-          <span className="grid size-8 place-items-center rounded-full bg-ink text-[12px] font-semibold text-bg">{initials}</span>
+          <span className="grid size-8 place-items-center rounded-full bg-ink text-[14px] font-semibold text-bg">{initials}</span>
           <span className="hidden text-left leading-tight md:block">
-            <span className="block text-[13px] font-medium text-ink">{me.full_name}</span>
-            <span className="block text-[11.5px] capitalize text-muted">{me.role}</span>
+            <span className="block text-[15px] font-medium text-ink">{me.full_name}</span>
+            <span className="block text-[13.5px] capitalize text-muted">{me.role}</span>
           </span>
         </button>
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={8} className="z-50 w-60 rounded-[12px] border border-line bg-surface p-1.5 shadow-lg">
           <div className="px-2.5 py-2">
-            <p className="text-[13px] font-medium text-ink">{me.full_name}</p>
-            <p className="truncate text-[12px] text-muted">{me.email}</p>
+            <p className="text-[15px] font-medium text-ink">{me.full_name}</p>
+            <p className="truncate text-[14px] text-muted">{me.email}</p>
           </div>
           <Dropdown.Separator className="my-1 h-px bg-line" />
           <Dropdown.Item asChild>
-            <Link href="/settings" className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken">
+            <Link href="/settings" className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[15px] text-ink-2 outline-none data-[highlighted]:bg-sunken">
               <UserRound className="size-4" />Settings
             </Link>
           </Dropdown.Item>
           <Dropdown.Item
             onSelect={() => requestTour("all")}
-            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
+            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[15px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
           >
             <Map className="size-4" />Take a tour
           </Dropdown.Item>
           <Dropdown.Item
             onSelect={() => setScoutPrefs({ hidden: !scout.hidden })}
-            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
+            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[15px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
           >
             <Compass className="size-4" />
             {scout.hidden ? "Show Scout, the guide" : "Hide Scout, the guide"}
           </Dropdown.Item>
           <Dropdown.Item
             onSelect={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
+            className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[15px] text-ink-2 outline-none data-[highlighted]:bg-sunken"
           >
             {resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
           </Dropdown.Item>
           <Dropdown.Separator className="my-1 h-px bg-line" />
-          <Dropdown.Item onSelect={logout} className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-danger outline-none data-[highlighted]:bg-danger-soft">
+          <Dropdown.Item onSelect={logout} className="flex cursor-pointer items-center gap-2 rounded-[8px] px-2.5 py-2 text-[15px] text-danger outline-none data-[highlighted]:bg-danger-soft">
             <LogOut className="size-4" />Sign out
           </Dropdown.Item>
         </Dropdown.Content>
@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {!collapsed && (
             <div className="leading-tight">
               <p className="font-display text-[17px] text-ink">MarketMind</p>
-              <p className="text-[11.5px] text-muted">Intelligence</p>
+              <p className="text-[13.5px] text-muted">Intelligence</p>
             </div>
           )}
         </div>
@@ -195,7 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-md md:px-6">
           <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu /></Button>
-          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+          <div className="flex min-w-0 items-center gap-2 text-[15px]">
             <span className="hidden text-muted sm:inline">Study area</span>
             {region ? (
               <Badge tone="outline" className="max-w-[60vw] truncate">{region.name}, {region.state}</Badge>

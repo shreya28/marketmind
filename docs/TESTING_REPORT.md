@@ -50,8 +50,13 @@ after recovery, and the failures are listed as they happened.
 | Full end-to-end, final run | `npx playwright test` | 34 passed, 2 failed: both timed out before any app code ran (one waiting 60 s for the home page to load, one while Playwright was opening the page); this run took 8.6 minutes against 3.2 for the previous one | FAIL |
 | Rerun of those 2 | `npx playwright test e2e/scout.spec.ts -g "first visit\|never covers the map"` | 6 passed (2 sign-ins + 2 tests × 2 browsers) | PASS |
 
-Every one of the 36 end-to-end checks passed in at least one run this afternoon, but no single run had all 36
-passing. Each failure was a wait that ran out on a slow response, and each passed on rerun.
+After the readability change below: **36 of 36 passed in one run** (`npx playwright test`, both browsers, 3.9 min),
+plus typecheck, lint and 32 unit tests. An earlier run that day had 15 failures: 14 were pages not loading in time
+while Docker Desktop was starting a dozen containers, and one was real (below).
+
+**Readability change (evening).** Small text sizes were raised by about 2 px across the app and secondary text was
+darkened. The 360 px check then caught the Data pipelines tab row running 7 px past the screen edge; the tab row
+now scrolls sideways on narrow screens instead, and the next full run passed.
 
 **What the Scout end-to-end tests check** (`frontend/e2e/scout.spec.ts`, desktop and phone): opening the chat and
 getting an answer with a provider label and no console errors; navigating through an allow-listed action and

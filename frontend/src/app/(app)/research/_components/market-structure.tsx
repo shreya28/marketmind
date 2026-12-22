@@ -37,7 +37,7 @@ export function MarketStructurePanel({ defaultIndustry }: { defaultIndustry: str
         title="Market structure"
         description={region ? `Businesses recorded in the directory for ${region.name}` : "Businesses recorded in the directory"}
         action={
-          <label className="flex items-center gap-2 text-[12.5px] text-muted">
+          <label className="flex items-center gap-2 text-[14.5px] text-muted">
             <span className="sr-only md:not-sr-only">Industry</span>
             <NativeSelect value={industry} onChange={(e) => setIndustry(e.target.value)} className="w-48">
               <option value="">All industries</option>
@@ -58,7 +58,7 @@ export function MarketStructurePanel({ defaultIndustry }: { defaultIndustry: str
         ) : (
           <>
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <p className="text-[13.5px] text-ink-2">
+              <p className="text-[15.5px] text-ink-2">
                 <span className="tabular font-display text-2xl text-ink">{num(industryTotal)}</span>{" "}
                 {industry ? `${industry.toLowerCase()} businesses` : "businesses in all industries"}
               </p>
@@ -66,7 +66,7 @@ export function MarketStructurePanel({ defaultIndustry }: { defaultIndustry: str
             </div>
             <div className="grid gap-6 xl:grid-cols-2">
               <div>
-                <h3 className="mb-2 text-[13px] font-medium text-ink-2">{industry ? "Categories" : "Industry share"}</h3>
+                <h3 className="mb-2 text-[15px] font-medium text-ink-2">{industry ? "Categories" : "Industry share"}</h3>
                 {industry ? (
                   <RankedBars data={categories} label="Businesses" />
                 ) : (
@@ -74,11 +74,11 @@ export function MarketStructurePanel({ defaultIndustry }: { defaultIndustry: str
                 )}
               </div>
               <div>
-                <h3 className="mb-2 text-[13px] font-medium text-ink-2">Towns with the most businesses</h3>
-                {towns.length ? <RankedBars data={towns} label="Businesses" /> : <p className="text-[13px] text-muted">No town centres matched.</p>}
+                <h3 className="mb-2 text-[15px] font-medium text-ink-2">Towns with the most businesses</h3>
+                {towns.length ? <RankedBars data={towns} label="Businesses" /> : <p className="text-[15px] text-muted">No town centres matched.</p>}
               </div>
             </div>
-            <p className="mt-4 text-[12.5px] leading-5 text-muted">
+            <p className="mt-4 text-[14.5px] leading-5 text-muted">
               {d.basis} Coverage of community-mapped data is incomplete, so treat counts as a lower bound.
             </p>
           </>

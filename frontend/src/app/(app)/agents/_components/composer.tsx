@@ -83,14 +83,14 @@ export function Composer({ onStarted }: { onStarted: (id: number) => void }) {
             />
           </Field>
           <div>
-            <p className="mb-1.5 text-[12.5px] text-muted">Try an example</p>
+            <p className="mb-1.5 text-[14.5px] text-muted">Try an example</p>
             <div className="flex flex-wrap gap-1.5">
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex}
                   type="button"
                   onClick={() => { setRequest(ex); ref.current?.focus(); }}
-                  className="cursor-pointer rounded-full border border-line bg-surface-2 px-2.5 py-1 text-left text-[12.5px] leading-5 text-ink-2 transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-ink"
+                  className="cursor-pointer rounded-full border border-line bg-surface-2 px-2.5 py-1 text-left text-[14.5px] leading-5 text-ink-2 transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-ink"
                 >
                   {ex}
                 </button>

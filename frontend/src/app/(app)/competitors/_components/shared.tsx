@@ -27,7 +27,7 @@ export const PRESENCE_KEYS: { key: string; label: string }[] = [
 ];
 
 export function NotAvailable({ className }: { className?: string }) {
-  return <span className={className ?? "text-[13px] text-muted italic"}>Not available</span>;
+  return <span className={className ?? "text-[15px] text-muted italic"}>Not available</span>;
 }
 
 export function PriceLevel({ level, verified }: { level: number | null; verified: boolean }) {
@@ -36,7 +36,7 @@ export function PriceLevel({ level, verified }: { level: number | null; verified
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className="tabular font-medium text-ink">{p?.symbol}</span>
-      <span className="text-[12.5px] text-muted">{p?.label}</span>
+      <span className="text-[14.5px] text-muted">{p?.label}</span>
       {verified ? (
         <Tooltip content="Price level checked against observed prices or a menu.">
           <span><Badge tone="success"><BadgeCheck />Verified</Badge></span>

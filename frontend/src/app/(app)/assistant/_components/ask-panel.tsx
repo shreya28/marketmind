@@ -58,7 +58,7 @@ export function AskPanel({ documentIds, hasDocuments }: { documentIds: number[];
               />
             </Field>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12.5px] text-muted">
+              <p className="text-[14.5px] text-muted">
                 {documentIds.length
                   ? `Searching ${documentIds.length} selected ${documentIds.length === 1 ? "document" : "documents"}.`
                   : "Searching every ready document in the library."}
@@ -77,7 +77,7 @@ export function AskPanel({ documentIds, hasDocuments }: { documentIds: number[];
 
       {ask.isPending && (
         <Card className="space-y-3 p-5" aria-live="polite">
-          <p className="text-[13px] text-muted">Searching the documents and drafting a cited answer…</p>
+          <p className="text-[15px] text-muted">Searching the documents and drafting a cited answer…</p>
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-1/2" />

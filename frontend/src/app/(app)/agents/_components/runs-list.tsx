@@ -47,8 +47,8 @@ export function RunsList({ selectedId, onSelect }: { selectedId: number | null; 
                   r.id === selectedId && "bg-primary-soft/50 hover:bg-primary-soft/60",
                 )}
               >
-                <span className="line-clamp-2 text-[13.5px] leading-5 text-ink">{r.request}</span>
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+                <span className="line-clamp-2 text-[15.5px] leading-5 text-ink">{r.request}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
                   <RunStatusBadge status={r.status} />
                   <span>{intentLabel(r.intent)}</span>
                   <span className="tabular ml-auto">{relative(r.started_at)}, {runDuration(r)}</span>

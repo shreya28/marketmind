@@ -17,7 +17,7 @@ export function EmptyState({
         </div>
       )}
       <h3 className="font-display text-lg text-ink">{title}</h3>
-      {children && <p className="mt-1.5 text-[13.5px] leading-6 text-muted">{children}</p>}
+      {children && <p className="mt-1.5 text-[15.5px] leading-6 text-muted">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -27,7 +27,7 @@ export function ErrorState({ error, onRetry, className }: { error: unknown; onRe
   return (
     <div role="alert" className={cn("flex items-start gap-3 rounded-[12px] border border-danger/25 bg-danger-soft px-4 py-3", className)}>
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" />
-      <div className="flex-1 text-[13.5px]">
+      <div className="flex-1 text-[15.5px]">
         <p className="font-medium text-danger">This couldn’t be loaded.</p>
         <p className="mt-0.5 text-ink-2">{errorMessage(error)}</p>
       </div>
@@ -46,7 +46,7 @@ export function Notice({
     success: "border-success/25 bg-success-soft",
   }[tone];
   return (
-    <div className={cn("rounded-[12px] border px-4 py-3 text-[13.5px] leading-6 text-ink-2", tones, className)}>
+    <div className={cn("rounded-[12px] border px-4 py-3 text-[15.5px] leading-6 text-ink-2", tones, className)}>
       {title && <p className="font-medium text-ink">{title}</p>}
       {children}
     </div>

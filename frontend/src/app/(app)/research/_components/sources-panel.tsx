@@ -60,8 +60,8 @@ export function SourcesPanel({ project, canEdit }: { project: ResearchProject; c
               <li key={id} className="rounded-[12px] border border-line bg-surface-2 p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[12.5px] text-muted">{s.organisation}</p>
-                    <p className="text-[13.5px] font-medium leading-5 text-ink">
+                    <p className="text-[14.5px] text-muted">{s.organisation}</p>
+                    <p className="text-[15.5px] font-medium leading-5 text-ink">
                       {s.url ? (
                         <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 hover:text-primary hover:underline">
                           {s.title}<ExternalLink className="mt-1 size-3 shrink-0" aria-label="Opens in a new tab" />
@@ -80,13 +80,13 @@ export function SourcesPanel({ project, canEdit }: { project: ResearchProject; c
                   <VerificationBadge status={s.verification_status as Verification} />
                   {s.license && <Badge>{s.license}</Badge>}
                 </div>
-                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px]">
+                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[14px]">
                   <dt className="text-muted">Published</dt><dd className="tabular text-ink-2">{date(s.publication_date)}</dd>
                   <dt className="text-muted">Accessed</dt><dd className="tabular text-ink-2">{date(s.access_date)}</dd>
                   {s.geographic_coverage && (<><dt className="text-muted">Coverage</dt><dd className="text-ink-2">{s.geographic_coverage}</dd></>)}
                 </dl>
-                {s.relevant_figures && <p className="mt-2 text-[12.5px] leading-5 text-ink-2"><span className="text-muted">Figures used: </span>{s.relevant_figures}</p>}
-                {note && <p className="mt-1 text-[12.5px] leading-5 text-muted">Note: {note}</p>}
+                {s.relevant_figures && <p className="mt-2 text-[14.5px] leading-5 text-ink-2"><span className="text-muted">Figures used: </span>{s.relevant_figures}</p>}
+                {note && <p className="mt-1 text-[14.5px] leading-5 text-muted">Note: {note}</p>}
               </li>
             ))}
           </ul>
@@ -174,8 +174,8 @@ function LinkSourceDialog({ project, onClose }: { project: ResearchProject; onCl
                   "w-full cursor-pointer rounded-[10px] border px-3 py-2.5 text-left transition-colors",
                   selected === s.id ? "border-primary/50 bg-primary-soft" : "border-line bg-surface hover:bg-surface-2",
                 )}>
-                <p className="text-[12px] text-muted">{s.organisation}</p>
-                <p className="text-[13.5px] font-medium text-ink">{s.title}</p>
+                <p className="text-[14px] text-muted">{s.organisation}</p>
+                <p className="text-[15.5px] font-medium text-ink">{s.title}</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   <Badge tone="outline">{sourceTypeLabel(s.source_type)}</Badge>
                   <VerificationBadge status={s.verification_status as Verification} />

@@ -96,15 +96,15 @@ export function ProjectDialog({
           </NativeSelect>
         </Field>
         <div className="space-y-2">
-          <p className="text-[13px] font-medium text-ink-2">Research dimensions</p>
-          <p className="text-[12.5px] text-muted">The angles this project covers. Choose up to {MAX_DIMENSIONS}.</p>
+          <p className="text-[15px] font-medium text-ink-2">Research dimensions</p>
+          <p className="text-[14.5px] text-muted">The angles this project covers. Choose up to {MAX_DIMENSIONS}.</p>
           <div className="flex flex-wrap gap-1.5">
             {DIMENSION_SUGGESTIONS.map((d) => {
               const on = dimensions.includes(d);
               return (
                 <button key={d} type="button" aria-pressed={on} onClick={() => toggle(d)}
                   className={cn(
-                    "h-7 cursor-pointer rounded-full border px-3 text-[12.5px] transition-colors",
+                    "h-7 cursor-pointer rounded-full border px-3 text-[14.5px] transition-colors",
                     on ? "border-primary/40 bg-primary-soft text-primary" : "border-line-strong bg-surface text-ink-2 hover:border-ink-2/40",
                   )}>
                   {d}
@@ -132,7 +132,7 @@ export function ProjectDialog({
               <Plus />Add
             </Button>
           </div>
-          {errs.dimensions && <p className="text-[12.5px] text-danger" role="alert">{errs.dimensions}</p>}
+          {errs.dimensions && <p className="text-[14.5px] text-danger" role="alert">{errs.dimensions}</p>}
         </div>
       </form>
     </Dialog>

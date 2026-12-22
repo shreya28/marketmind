@@ -86,12 +86,12 @@ export default function LoginPage() {
           </div>
           <div className="max-w-md">
             <p className="font-display text-[40px] leading-[1.1]">Know the ground before you open the door.</p>
-            <p className="mt-4 text-[15px] leading-7 text-white/70">
+            <p className="mt-4 text-[17px] leading-7 text-white/70">
               Map existing businesses, size competition around a site, and test whether the numbers work, with every
               figure labelled by where it came from.
             </p>
           </div>
-          <p className="text-[12px] text-white/50">Map data © OpenStreetMap contributors, ODbL.</p>
+          <p className="text-[14px] text-white/50">Map data © OpenStreetMap contributors, ODbL.</p>
         </div>
       </section>
       <section className="flex items-center justify-center px-6 py-12">
@@ -101,7 +101,7 @@ export default function LoginPage() {
             <span className="font-display text-xl">MarketMind</span>
           </div>
           <h1 className="font-display text-3xl text-ink">Sign in</h1>
-          <p className="mt-2 mb-7 text-[14px] text-muted">Use the account your administrator created for you.</p>
+          <p className="mt-2 mb-7 text-[16px] text-muted">Use the account your administrator created for you.</p>
           <React.Suspense>
             <LoginForm />
           </React.Suspense>

@@ -91,10 +91,10 @@ export function ReportDocument({ report, onDeleted }: { report: Report; onDelete
       <Card className="px-5 py-8 sm:px-10 md:px-14 md:py-12">
         <article className="mx-auto max-w-[720px]">
           <header className="border-b border-line pb-6">
-            <p className="text-[13px] text-muted">{c.report_type_label}</p>
+            <p className="text-[15px] text-muted">{c.report_type_label}</p>
             <h1 className="mt-1 font-display text-[30px] leading-[1.2] text-ink md:text-[36px]">{report.title}</h1>
-            {c.subtitle && <p className="mt-1.5 text-[15px] text-ink-2">{c.subtitle}</p>}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+            {c.subtitle && <p className="mt-1.5 text-[17px] text-ink-2">{c.subtitle}</p>}
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-[14.5px] text-muted">
               <Badge tone="outline" className="tabular">Version {report.version}</Badge>
               <span>Generated {dateTime(c.generated_at)}</span>
               {report.updated_at !== report.created_at && <span>Last changed {dateTime(report.updated_at)}</span>}
@@ -118,7 +118,7 @@ export function ReportDocument({ report, onDeleted }: { report: Report; onDelete
           {c.references?.length > 0 && (
             <section className="border-b border-line py-6" aria-labelledby="ref-h">
               <h2 id="ref-h" className="mb-3 text-[17px] font-semibold text-ink">References</h2>
-              <ol className="list-decimal space-y-3 pl-5 text-[13.5px] leading-6 text-ink-2 marker:text-muted">
+              <ol className="list-decimal space-y-3 pl-5 text-[15.5px] leading-6 text-ink-2 marker:text-muted">
                 {c.references.map((r, i) => (
                   <li key={i} className="pl-1">
                     <span className="text-ink">{r.organisation}.</span>{" "}
@@ -127,7 +127,7 @@ export function ReportDocument({ report, onDeleted }: { report: Report; onDelete
                         {r.title}<ExternalLink className="ml-0.5 inline size-3 align-baseline" aria-hidden />
                       </a>
                     ) : <span className="italic">{r.title}</span>}
-                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14.5px] text-muted">
                       <span>{titleCase(r.source_type)}</span>
                       {r.license && <span>{r.license}</span>}
                       {r.publication_date && <span>Published {date(r.publication_date)}</span>}
@@ -145,7 +145,7 @@ export function ReportDocument({ report, onDeleted }: { report: Report; onDelete
           {c.limitations?.length > 0 && (
             <section className="pt-6" aria-labelledby="lim-h">
               <h2 id="lim-h" className="mb-2 text-[17px] font-semibold text-ink">Limitations</h2>
-              <ul className="list-disc space-y-1.5 pl-5 text-[13.5px] leading-6 text-ink-2 marker:text-muted">
+              <ul className="list-disc space-y-1.5 pl-5 text-[15.5px] leading-6 text-ink-2 marker:text-muted">
                 {c.limitations.map((l, i) => <li key={i}>{l}</li>)}
               </ul>
             </section>
@@ -193,22 +193,22 @@ function DocSection({ section: s, canEdit, onSave }: { section: ReportSection; c
           </Tooltip>
         )}
       </div>
-      {s.evidence_label && <p className="mb-3 text-[12.5px] text-muted">Evidence: {s.evidence_label}</p>}
+      {s.evidence_label && <p className="mb-3 text-[14.5px] text-muted">Evidence: {s.evidence_label}</p>}
 
       <EditableParagraphs paragraphs={s.paragraphs} canEdit={canEdit} max={20} label={s.title} onSave={onSave} />
 
       {s.tables.map((t, i) => (
         <figure key={`t${i}`} className="mt-5">
-          <figcaption className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-ink">
+          <figcaption className="mb-1.5 flex items-center gap-1.5 text-[15px] font-medium text-ink">
             {t.title}
             <Tooltip content={LOCK_NOTE}><span className="text-muted" aria-label="Locked: calculated table"><Lock className="size-3.5" /></span></Tooltip>
           </figcaption>
           <div className="relative overflow-x-auto rounded-[10px] border border-line">
-            <table className="w-full text-left text-[13px]">
+            <table className="w-full text-left text-[15px]">
               <thead>
                 <tr className="border-b border-line bg-surface-2">
                   {t.columns.map((col, j) => (
-                    <th key={j} scope="col" className="whitespace-nowrap px-3 py-2 text-[12px] font-medium text-muted">{col}</th>
+                    <th key={j} scope="col" className="whitespace-nowrap px-3 py-2 text-[14px] font-medium text-muted">{col}</th>
                   ))}
                 </tr>
               </thead>
@@ -233,7 +233,7 @@ function DocSection({ section: s, canEdit, onSave }: { section: ReportSection; c
 
       {s.charts.map((ch, i) => (
         <figure key={`c${i}`} className="mt-5">
-          <figcaption className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-ink">
+          <figcaption className="mb-1.5 flex items-center gap-1.5 text-[15px] font-medium text-ink">
             {ch.title}
             <Tooltip content={LOCK_NOTE}><span className="text-muted" aria-label="Locked: calculated chart"><Lock className="size-3.5" /></span></Tooltip>
           </figcaption>
@@ -242,14 +242,14 @@ function DocSection({ section: s, canEdit, onSave }: { section: ReportSection; c
       ))}
 
       {canEdit && (s.tables.length > 0 || s.charts.length > 0) && (
-        <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted"><Lock className="size-3" />{LOCK_NOTE}</p>
+        <p className="mt-3 flex items-center gap-1.5 text-[14px] text-muted"><Lock className="size-3" />{LOCK_NOTE}</p>
       )}
     </section>
   );
 }
 
 function ReportChart({ chart }: { chart: ReportSection["charts"][number] }) {
-  if (!chart.labels.length || !chart.series.length) return <p className="text-[13px] text-muted">No data to chart.</p>;
+  if (!chart.labels.length || !chart.series.length) return <p className="text-[15px] text-muted">No data to chart.</p>;
   if (chart.type === "pie") {
     const s = chart.series[0];
     return <Donut data={chart.labels.map((l, i) => ({ name: l, value: s.values[i] ?? 0 }))} height={180} />;
@@ -303,14 +303,14 @@ function EditableParagraphs({ paragraphs, canEdit, max, label, onSave }: {
           <Button type="button" variant="secondary" size="sm" onClick={() => setDraft(null)} disabled={saving}>Cancel</Button>
           <Button type="button" size="sm" onClick={save} loading={saving}>Save text</Button>
         </div>
-        <p className="text-[12px] text-muted">Saving creates a new version. Only the narrative text changes.</p>
+        <p className="text-[14px] text-muted">Saving creates a new version. Only the narrative text changes.</p>
       </div>
     );
   }
 
   return (
     <div className="group relative">
-      <div className="space-y-3 text-[15px] leading-7 text-ink-2">
+      <div className="space-y-3 text-[17px] leading-7 text-ink-2">
         {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p className="text-muted">No narrative text.</p>}
       </div>
       {canEdit && (

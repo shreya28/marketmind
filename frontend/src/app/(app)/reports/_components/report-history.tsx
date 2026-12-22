@@ -24,7 +24,7 @@ export function ReportHistory({ selectedId, onSelect }: { selectedId: number | n
     <Card>
       <CardHeader title="Report history" icon={<FileText />}
         action={
-          <NativeSelect aria-label="Filter by report type" value={type} onChange={(e) => setType(e.target.value)} className="h-8 w-40 text-[13px]">
+          <NativeSelect aria-label="Filter by report type" value={type} onChange={(e) => setType(e.target.value)} className="h-8 w-40 text-[15px]">
             <option value="">All types</option>
             {types.data?.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
           </NativeSelect>
@@ -44,8 +44,8 @@ export function ReportHistory({ selectedId, onSelect }: { selectedId: number | n
             <li key={r.id}>
               <button type="button" onClick={() => onSelect(r.id)} aria-current={r.id === selectedId ? "true" : undefined}
                 className={cn("block w-full cursor-pointer px-5 py-2.5 text-left hover:bg-surface-2", r.id === selectedId && "bg-primary-soft/50")}>
-                <p className="truncate text-[13.5px] font-medium text-ink">{r.title}</p>
-                <p className="mt-0.5 flex items-center gap-2 text-[12px] text-muted">
+                <p className="truncate text-[15.5px] font-medium text-ink">{r.title}</p>
+                <p className="mt-0.5 flex items-center gap-2 text-[14px] text-muted">
                   <span className="truncate">{label(r.report_type)}</span>
                   <Badge tone="outline" className="tabular">v{r.version}</Badge>
                   <span className="ml-auto shrink-0">{relative(r.updated_at)}</span>

@@ -191,7 +191,7 @@ function Feasibility() {
           ) : result ? (
             <>
               {stale && (
-                <div className="mb-4 rounded-[12px] border border-warning/25 bg-warning-soft px-4 py-2.5 text-[13px] text-ink-2">
+                <div className="mb-4 rounded-[12px] border border-warning/25 bg-warning-soft px-4 py-2.5 text-[15px] text-ink-2">
                   These results are for the previous inputs. Recalculate to update them{canEdit ? " before saving" : ""}.
                 </div>
               )}
@@ -229,7 +229,7 @@ function Feasibility() {
           <Field label="Title" htmlFor="fz-save-title" required error={fieldErrors(save.error).title} hint="At least 3 characters.">
             <Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} autoFocus />
           </Field>
-          {place && <p className="tabular text-[12.5px] text-muted">Map location attached: {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}</p>}
+          {place && <p className="tabular text-[14.5px] text-muted">Map location attached: {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}</p>}
         </form>
       </Dialog>
     </>

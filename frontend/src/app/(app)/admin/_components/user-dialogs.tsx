@@ -161,7 +161,7 @@ export function EditUserDialog({ user, isSelf, onClose }: { user: User | null; i
           <Field label="Role" htmlFor="e-role" hint={ROLE_HELP[role]}>
             <RoleSelect value={role} onChange={setRole} disabled={isSelf} />
           </Field>
-          <label className="flex items-center gap-2.5 text-[13.5px] text-ink-2">
+          <label className="flex items-center gap-2.5 text-[15.5px] text-ink-2">
             <Switch checked={active} onCheckedChange={setActive} disabled={isSelf} aria-label="Account active" />
             Account active
           </label>
@@ -182,7 +182,7 @@ export function EditUserDialog({ user, isSelf, onClose }: { user: User | null; i
           <div className="space-y-2">
             <ul className="list-disc space-y-1 pl-5">{effects.map((e) => <li key={e}>{e}</li>)}</ul>
             {signsOut && <p>{user.full_name} is signed out of every session and must sign in again.</p>}
-            <p className="text-[12.5px] text-muted">The change is recorded in the audit log.</p>
+            <p className="text-[14.5px] text-muted">The change is recorded in the audit log.</p>
           </div>
         }
       />

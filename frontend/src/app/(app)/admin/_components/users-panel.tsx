@@ -30,7 +30,7 @@ export function UsersPanel() {
       id: "name", header: "Name",
       cell: (u) => (
         <span className="font-medium text-ink">
-          {u.full_name}{u.id === me.data?.id && <span className="ml-1.5 text-[12px] font-normal text-muted">(you)</span>}
+          {u.full_name}{u.id === me.data?.id && <span className="ml-1.5 text-[14px] font-normal text-muted">(you)</span>}
         </span>
       ),
     },

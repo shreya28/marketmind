@@ -31,7 +31,7 @@ export function ModelRegistry({
         cell: (m) => (
           <div className="min-w-0">
             <p className="font-medium text-ink">{titleCase(m.name)}</p>
-            <p className="truncate text-[12px] text-muted">{m.dataset_name}</p>
+            <p className="truncate text-[14px] text-muted">{m.dataset_name}</p>
           </div>
         ),
       },

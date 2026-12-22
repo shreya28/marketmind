@@ -39,14 +39,14 @@ export function InputsForm({
       />
       <CardBody>
         {illustrativeCount > 0 && (
-          <div className="mb-5 rounded-[10px] border border-warning/25 bg-warning-soft px-3.5 py-2.5 text-[13px] leading-5 text-ink-2">
+          <div className="mb-5 rounded-[10px] border border-warning/25 bg-warning-soft px-3.5 py-2.5 text-[15px] leading-5 text-ink-2">
             <span className="tabular font-medium text-ink">{illustrativeCount}</span> {illustrativeCount === 1 ? "field still holds an" : "fields still hold an"} illustrative
             default for a small supermarket. These are placeholders, not market data. Replace them with your own quotes and estimates.
           </div>
         )}
         <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); onSubmit(); }} noValidate>
           <fieldset className="space-y-4">
-            <legend className="mb-1 text-[14px] font-semibold text-ink">Business and location</legend>
+            <legend className="mb-1 text-[16px] font-semibold text-ink">Business and location</legend>
             <Field label="Business type" htmlFor="fz-business_type" required error={errors.business_type}
               hint={values.business_type === DEFAULTS.business_type ? ILLUSTRATIVE : undefined}>
               <Input value={values.business_type} maxLength={80} onChange={(e) => onChange("business_type", e.target.value)} />
@@ -56,9 +56,9 @@ export function InputsForm({
               <Input value={values.location_label} maxLength={200} onChange={(e) => onChange("location_label", e.target.value)} />
             </Field>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="fz-place" className="text-[13px] font-medium text-ink-2">Map location</label>
+              <label htmlFor="fz-place" className="text-[15px] font-medium text-ink-2">Map location</label>
               <PlaceSearch id="fz-place" value={place} onChange={onPlace} />
-              <p className="text-[12.5px] leading-5 text-muted">
+              <p className="text-[14.5px] leading-5 text-muted">
                 {place ? (
                   <span className="tabular inline-flex items-center gap-1"><MapPin className="size-3" />Saved with the assessment at {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}</span>
                 ) : "Optional. Attaches coordinates when you save; it does not change the calculation."}
@@ -70,8 +70,8 @@ export function InputsForm({
             <fieldset key={g.title} className="space-y-4 border-t border-line pt-5">
               <legend className="sr-only">{g.title}</legend>
               <div aria-hidden>
-                <p className="text-[14px] font-semibold text-ink">{g.title}</p>
-                <p className="text-[12.5px] text-muted">{g.description}</p>
+                <p className="text-[16px] font-semibold text-ink">{g.title}</p>
+                <p className="text-[14.5px] text-muted">{g.description}</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {g.fields.map((f) => (
@@ -81,12 +81,12 @@ export function InputsForm({
             </fieldset>
           ))}
 
-          {errors._form && <p className="text-[13px] text-danger" role="alert">{errors._form}</p>}
+          {errors._form && <p className="text-[15px] text-danger" role="alert">{errors._form}</p>}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
             <Button type="submit" loading={calculating}><Calculator />{stale ? "Recalculate" : "Calculate"}</Button>
             <Button type="button" variant="ghost" onClick={onReset}><RotateCcw />Reset to defaults</Button>
-            {stale && <span className="text-[12.5px] text-warning">Inputs changed since the last calculation.</span>}
+            {stale && <span className="text-[14.5px] text-warning">Inputs changed since the last calculation.</span>}
           </div>
         </form>
       </CardBody>
@@ -104,7 +104,7 @@ function NumberField({ def, value, error, onChange }: { def: FieldDef; value: st
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{def.label}</Label>
       <div className="relative">
-        {def.kind === "inr" && <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-muted" aria-hidden>₹</span>}
+        {def.kind === "inr" && <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-muted" aria-hidden>₹</span>}
         <Input
           id={id}
           type="number"
@@ -118,14 +118,14 @@ function NumberField({ def, value, error, onChange }: { def: FieldDef; value: st
           onChange={(e) => onChange(e.target.value)}
           className={cn("tabular text-right", def.kind === "inr" && "pl-7", (def.kind === "pct" || formatted) && "pr-16")}
         />
-        <span className="tabular pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-muted" aria-hidden>
+        <span className="tabular pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[14px] text-muted" aria-hidden>
           {def.kind === "pct" ? "%" : formatted}
         </span>
       </div>
       {error ? (
-        <p id={`${id}-error`} className="text-[12.5px] text-danger" role="alert">{error}</p>
+        <p id={`${id}-error`} className="text-[14.5px] text-danger" role="alert">{error}</p>
       ) : def.hint || isDefault ? (
-        <p id={`${id}-hint`} className="flex flex-col text-[12.5px] leading-5 text-muted">
+        <p id={`${id}-hint`} className="flex flex-col text-[14.5px] leading-5 text-muted">
           {def.hint && <span>{def.hint}</span>}
           {isDefault && <span className="text-warning">{ILLUSTRATIVE}</span>}
         </p>

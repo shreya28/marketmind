@@ -79,7 +79,7 @@ export function HealthTab() {
   const gated = d?.recommendations.filter((r) => r.requires_approval) ?? [];
 
   const slowCols: Column<SlowQuery>[] = [
-    { id: "query", header: "Query (first 160 characters)", cell: (s) => <code className="block max-w-xl truncate font-mono text-[12px] text-ink-2" title={s.query}>{s.query}</code> },
+    { id: "query", header: "Query (first 160 characters)", cell: (s) => <code className="block max-w-xl truncate font-mono text-[14px] text-ink-2" title={s.query}>{s.query}</code> },
     { id: "calls", header: "Calls", align: "right", cell: (s) => num(s.calls) },
     { id: "mean", header: "Mean time", align: "right", cell: (s) => `${num(s.mean_ms, 2)} ms` },
     { id: "total", header: "Total time", align: "right", cell: (s) => `${num(s.total_ms, 1)} ms` },
@@ -88,7 +88,7 @@ export function HealthTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] text-muted">{d ? `Checked ${dateTime(d.checked_at)}. Figures are read live from PostgreSQL statistics.` : "Checking the database"}</p>
+        <p className="text-[15px] text-muted">{d ? `Checked ${dateTime(d.checked_at)}. Figures are read live from PostgreSQL statistics.` : "Checking the database"}</p>
         <Button variant="secondary" size="sm" onClick={() => q.refetch()} loading={q.isFetching}><RefreshCw />Check again</Button>
       </div>
 
@@ -117,9 +117,9 @@ export function HealthTab() {
                 <li key={c.key} className="grid gap-2 px-5 py-3.5 md:grid-cols-[200px_150px_1fr] md:items-start">
                   <p className="font-medium text-ink">{c.label}</p>
                   <div><Badge tone={s.tone}><Icon />{s.label}</Badge></div>
-                  <div className="text-[13px]">
+                  <div className="text-[15px]">
                     <p className="text-ink-2">{c.detail}</p>
-                    {CHECK_HELP[c.key] && <p className="mt-0.5 text-[12.5px] leading-5 text-muted">{CHECK_HELP[c.key]}</p>}
+                    {CHECK_HELP[c.key] && <p className="mt-0.5 text-[14.5px] leading-5 text-muted">{CHECK_HELP[c.key]}</p>}
                   </div>
                 </li>
               );
@@ -139,7 +139,7 @@ export function HealthTab() {
                   <Button variant="secondary" size="sm" onClick={() => setPending(r)}>Run</Button>
                 ) : null} />
             )) : <Skeleton className="h-16" />}
-            {!isAdmin && <p className="text-[12.5px] text-muted">Only administrators can run maintenance.</p>}
+            {!isAdmin && <p className="text-[14.5px] text-muted">Only administrators can run maintenance.</p>}
           </CardBody>
         </Card>
         <Card>
@@ -149,13 +149,13 @@ export function HealthTab() {
             {d ? (gated.length ? gated.map((r) => (
               <ActionRow key={`${r.action}-${r.title}`} rec={r}
                 button={!APPROVAL_ACTIONS.has(r.action) ? (
-                  <span className="text-[12px] text-muted">Needs a developer</span>
+                  <span className="text-[14px] text-muted">Needs a developer</span>
                 ) : isAdmin ? (
                   <Button variant="secondary" size="sm" onClick={() => setPending(r)}>Request approval</Button>
                 ) : null} />
-            )) : <p className="text-[13px] text-muted">Nothing needs approval right now.</p>) : <Skeleton className="h-16" />}
+            )) : <p className="text-[15px] text-muted">Nothing needs approval right now.</p>) : <Skeleton className="h-16" />}
             {d && gated.length > 0 && (
-              <Link href="/pipelines?tab=approvals" className="inline-block text-[13px] text-primary hover:underline">See approval requests</Link>
+              <Link href="/pipelines?tab=approvals" className="inline-block text-[15px] text-primary hover:underline">See approval requests</Link>
             )}
           </CardBody>
         </Card>
@@ -179,7 +179,7 @@ export function HealthTab() {
       {d && (d.unused_indexes.length > 0 || d.tables.length > 0) && (
         <Details summary="Table and index statistics">
           <div className="relative overflow-x-auto">
-            <table className="w-full text-left text-[12.5px]">
+            <table className="w-full text-left text-[14.5px]">
               <thead>
                 <tr className="border-b border-line text-muted">
                   <th scope="col" className="py-1.5 pr-3 font-medium">Table</th>
@@ -241,7 +241,7 @@ export function HealthTab() {
 function ActionRow({ rec, button }: { rec: Recommendation; button: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-[10px] border border-line bg-surface-2 px-3.5 py-3">
-      <div className="min-w-0 text-[13px]">
+      <div className="min-w-0 text-[15px]">
         <p className="font-medium text-ink">{rec.title}</p>
         <p className="mt-0.5 leading-5 text-muted">{rec.why}</p>
       </div>

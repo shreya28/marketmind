@@ -36,7 +36,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTML
 NativeSelect.displayName = "NativeSelect";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-[13px] font-medium text-ink-2", className)} {...props} />;
+  return <label className={cn("text-[15px] font-medium text-ink-2", className)} {...props} />;
 }
 
 /** Label + control + hint/error, wired for screen readers. */
@@ -60,9 +60,9 @@ export function Field({
       </Label>
       {control}
       {error ? (
-        <p id={`${htmlFor}-error`} className="text-[12.5px] text-danger" role="alert">{error}</p>
+        <p id={`${htmlFor}-error`} className="text-[14.5px] text-danger" role="alert">{error}</p>
       ) : hint ? (
-        <p id={`${htmlFor}-hint`} className="text-[12.5px] leading-5 text-muted">{hint}</p>
+        <p id={`${htmlFor}-hint`} className="text-[14.5px] leading-5 text-muted">{hint}</p>
       ) : null}
     </div>
   );

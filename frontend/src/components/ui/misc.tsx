@@ -21,7 +21,7 @@ export function Tooltip({ content, children, side = "top" }: { content: React.Re
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className="z-[60] max-w-xs rounded-[8px] bg-ink px-2.5 py-1.5 text-[12.5px] leading-5 text-bg shadow-md"
+          className="z-[60] max-w-xs rounded-[8px] bg-ink px-2.5 py-1.5 text-[14.5px] leading-5 text-bg shadow-md"
         >
           {content}
         </TooltipPrimitive.Content>
@@ -43,13 +43,13 @@ export function InfoTip({ children, label = "More information" }: { children: Re
 
 export const Tabs = TabsPrimitive.Root;
 export function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className={cn("inline-flex items-center gap-1 rounded-[11px] border border-line bg-sunken p-1", className)} {...props} />;
+  return <TabsPrimitive.List className={cn("inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-[11px] border border-line bg-sunken p-1 [scrollbar-width:none]", className)} {...props} />;
 }
 export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium text-muted transition-colors cursor-pointer",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-[15px] font-medium text-muted transition-colors cursor-pointer",
         "hover:text-ink data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-sm [&_svg]:size-3.5",
         className,
       )}
@@ -79,11 +79,11 @@ export function Details({ summary, children, defaultOpen = false }: { summary: R
   const [open, setOpen] = React.useState(defaultOpen);
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen} className="rounded-[10px] border border-line bg-surface-2">
-      <Collapsible.Trigger className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[13px] font-medium text-ink-2 hover:text-ink">
+      <Collapsible.Trigger className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[15px] font-medium text-ink-2 hover:text-ink">
         {summary}
         <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
       </Collapsible.Trigger>
-      <Collapsible.Content className="border-t border-line px-3.5 py-3 text-[13px] text-ink-2">{children}</Collapsible.Content>
+      <Collapsible.Content className="border-t border-line px-3.5 py-3 text-[15px] text-ink-2">{children}</Collapsible.Content>
     </Collapsible.Root>
   );
 }

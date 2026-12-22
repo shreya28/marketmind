@@ -74,7 +74,7 @@ export function PipelinesTab() {
       cell: (p) => (
         <div className="min-w-48">
           <p className="font-medium text-ink">{p.name}</p>
-          <p className="text-[12px] text-muted">{p.data_source}</p>
+          <p className="text-[14px] text-muted">{p.data_source}</p>
         </div>
       ),
     },
@@ -85,7 +85,7 @@ export function PipelinesTab() {
         <div className="flex flex-col items-start gap-1">
           <RunStatusBadge status={p.last_run?.status} />
           {p.last_run && (
-            <span className="text-[12px] text-muted">
+            <span className="text-[14px] text-muted">
               {relative(p.last_run.finished_at ?? p.last_run.started_at)}{p.last_run.duration_ms !== null ? `, ${duration(p.last_run.duration_ms)}` : ""}
             </span>
           )}
@@ -175,14 +175,14 @@ export function PipelinesTab() {
               <Switch checked={live} onCheckedChange={setLive} className="mt-0.5" aria-label="Fetch live data from the Overpass API" />
               <span>
                 <span className="font-medium text-ink">Fetch fresh data from the Overpass API</span>
-                <span className="block text-[12.5px] leading-5 text-muted">
+                <span className="block text-[14.5px] leading-5 text-muted">
                   Sends one query for the region&apos;s bounding box to the public Overpass API (overpass-api.de), a shared
                   community service with rate limits. It can take a minute or two. Off: re-import the saved snapshot without
                   any network call.
                 </span>
               </span>
             </label>
-            <p className="text-[12.5px] text-muted">Data © OpenStreetMap contributors, available under the Open Database License (ODbL).</p>
+            <p className="text-[14.5px] text-muted">Data © OpenStreetMap contributors, available under the Open Database License (ODbL).</p>
           </div>
         }
       />

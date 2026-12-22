@@ -83,7 +83,7 @@ export function ApprovalsTab() {
             <TabsTrigger value="decided">Decided{q.data ? ` (${decided.length})` : ""}</TabsTrigger>
           </TabsList>
         </Tabs>
-        {!isAdmin && <p className="text-[13px] text-muted">Only administrators can approve or reject requests.</p>}
+        {!isAdmin && <p className="text-[15px] text-muted">Only administrators can approve or reject requests.</p>}
       </div>
 
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
@@ -103,8 +103,8 @@ export function ApprovalsTab() {
         <Card key={a.id} className="px-5 py-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-[15px] font-semibold text-ink">{a.title}</h3>
-              <p className="mt-0.5 text-[12.5px] text-muted">
+              <h3 className="text-[17px] font-semibold text-ink">{a.title}</h3>
+              <p className="mt-0.5 text-[14.5px] text-muted">
                 {titleCase(a.kind)}, requested by {a.requested_by} {relative(a.created_at)}
               </p>
             </div>
@@ -113,12 +113,12 @@ export function ApprovalsTab() {
               <Badge tone={STATUS_TONE[a.status] ?? "neutral"}>{titleCase(a.status)}</Badge>
             </div>
           </div>
-          <p className="mt-2.5 text-[13.5px] leading-6 text-ink-2">{a.description}</p>
+          <p className="mt-2.5 text-[15.5px] leading-6 text-ink-2">{a.description}</p>
 
           {Object.keys(a.payload ?? {}).length > 0 && (
             <div className="mt-3">
-              <p className="mb-1 text-[12px] font-medium text-muted">Payload</p>
-              <pre className="max-h-56 overflow-auto rounded-[10px] border border-line bg-sunken px-3 py-2 font-mono text-[12px] leading-5 text-ink-2">
+              <p className="mb-1 text-[14px] font-medium text-muted">Payload</p>
+              <pre className="max-h-56 overflow-auto rounded-[10px] border border-line bg-sunken px-3 py-2 font-mono text-[14px] leading-5 text-ink-2">
                 {JSON.stringify(a.payload, null, 2)}
               </pre>
             </div>

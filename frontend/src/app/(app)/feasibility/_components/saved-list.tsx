@@ -39,7 +39,7 @@ export function SavedList({
       cell: (a) => (
         <div className="min-w-0">
           <p className="font-medium text-ink">{a.title}</p>
-          <p className="text-[12px] text-muted">{[a.business_type, a.location_label].filter(Boolean).join(", ")}</p>
+          <p className="text-[14px] text-muted">{[a.business_type, a.location_label].filter(Boolean).join(", ")}</p>
         </div>
       ),
     },

@@ -106,7 +106,7 @@ export default function CompetitorsPage() {
       cell: (r) => (
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 font-medium text-ink">{r.name}{r.has_profile && <Badge tone="primary">Profiled</Badge>}</p>
-          <p className="text-[12px] text-muted">{[r.category_label, r.locality].filter(Boolean).join(", ")}</p>
+          <p className="text-[14px] text-muted">{[r.category_label, r.locality].filter(Boolean).join(", ")}</p>
         </div>
       ),
     },
@@ -122,7 +122,7 @@ export default function CompetitorsPage() {
       sortKey: "gaps",
       cell: (r) => r.unavailable.length ? (
         <div className="flex max-w-64 flex-wrap gap-1">{r.unavailable.map((u) => <Badge key={u} tone="outline">{u}</Badge>)}</div>
-      ) : <span className="text-[12.5px] text-success">Complete</span>,
+      ) : <span className="text-[14.5px] text-success">Complete</span>,
     },
     {
       id: "actions",
@@ -189,7 +189,7 @@ export default function CompetitorsPage() {
           action={
             selected.length > 0 ? (
               <>
-                <span className="tabular text-[13px] text-muted">{selected.length} selected</span>
+                <span className="tabular text-[15px] text-muted">{selected.length} selected</span>
                 <Button variant="ghost" size="sm" onClick={() => setSelected([])}><X />Clear</Button>
                 <Button size="sm" disabled={selected.length < 2} data-scout-react="compare" onClick={() => setComparing(true)}><Columns3 />Compare</Button>
               </>
@@ -237,7 +237,7 @@ export default function CompetitorsPage() {
       </Card>
 
       {list.data?.competitors.some((c) => c.verification_status !== "verified") && (
-        <p className="mt-6 max-w-3xl text-[12.5px] leading-5 text-muted">
+        <p className="mt-6 max-w-3xl text-[14.5px] leading-5 text-muted">
           Business records come from OpenStreetMap and analyst entries. Unverified records may be out of date. Profile fields are only shown when an analyst has recorded them.
         </p>
       )}

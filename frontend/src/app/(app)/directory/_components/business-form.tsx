@@ -171,7 +171,7 @@ export function BusinessFormDialog({
           </NativeSelect>
         </Field>
         <div className="md:col-span-2">
-          <p className="mb-1.5 text-[13px] font-medium text-ink-2">Location <span className="text-danger">*</span></p>
+          <p className="mb-1.5 text-[15px] font-medium text-ink-2">Location <span className="text-danger">*</span></p>
           <LocationPicker value={point} center={center} onChange={(p) => setF((s) => ({ ...s, latitude: String(p.lat), longitude: String(p.lon) }))} />
           <div className="mt-2 grid grid-cols-2 gap-3">
             <Field label="Latitude" htmlFor="b-lat" error={errors.latitude}><Input inputMode="decimal" value={f.latitude} onChange={set("latitude")} /></Field>

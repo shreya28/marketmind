@@ -42,7 +42,7 @@ export function Results({ result }: { result: FeasibilityResult }) {
           <p className="font-display text-[20px] leading-7 text-ink">{result.headline}</p>
           <EvidenceBadge type="calculated" />
         </div>
-        <p className="mt-2 flex items-start gap-2 text-[13px] leading-5 text-ink-2">
+        <p className="mt-2 flex items-start gap-2 text-[15px] leading-5 text-ink-2">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" />
           {result.disclaimer}
         </p>
@@ -74,7 +74,7 @@ export function Results({ result }: { result: FeasibilityResult }) {
         <Card>
           <CardHeader title="Where the money goes" description="Monthly costs in the base case, at full footfall" />
           <CardBody>
-            {expenses.length ? <Donut data={expenses} format={inrCompact} height={180} /> : <p className="text-[13px] text-muted">No costs entered.</p>}
+            {expenses.length ? <Donut data={expenses} format={inrCompact} height={180} /> : <p className="text-[15px] text-muted">No costs entered.</p>}
           </CardBody>
         </Card>
         <Card>
@@ -96,7 +96,7 @@ export function Results({ result }: { result: FeasibilityResult }) {
             <dl className="space-y-2">
               {Object.entries(result.formulas).map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[12.5px] text-muted">{titleCase(k)}</dt>
+                  <dt className="text-[14.5px] text-muted">{titleCase(k)}</dt>
                   <dd className="text-ink">{v}</dd>
                 </div>
               ))}
@@ -107,12 +107,12 @@ export function Results({ result }: { result: FeasibilityResult }) {
             <dl className="space-y-2">
               {Object.entries(result.provenance).map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[12.5px] text-muted">{titleCase(k)}</dt>
+                  <dt className="text-[14.5px] text-muted">{titleCase(k)}</dt>
                   <dd className="text-ink">{titleCase(v)}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-[12.5px] leading-5 text-muted">
+            <p className="mt-4 text-[14.5px] leading-5 text-muted">
               All figures are computed on the server by a deterministic formula engine. No language model is involved. Results are
               pre-tax and exclude loan repayments and depreciation unless you include them in your costs.
             </p>
@@ -139,14 +139,14 @@ function ScenarioCard({ label, note, r, accent }: { label: string; note: string;
     <div className={cn("rounded-[14px] border bg-surface p-4 shadow-sm", accent ? "border-primary/30 ring-1 ring-primary/15" : "border-line")}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[14px] font-semibold text-ink">{label}</p>
-          <p className="text-[12px] text-muted">{note}</p>
+          <p className="text-[16px] font-semibold text-ink">{label}</p>
+          <p className="text-[14px] text-muted">{note}</p>
         </div>
         {accent && <Badge tone="primary">Your figures</Badge>}
       </div>
-      <p className="mt-3 text-[12.5px] text-muted">Monthly operating profit</p>
+      <p className="mt-3 text-[14.5px] text-muted">Monthly operating profit</p>
       <p className={cn("tabular font-display text-[28px] leading-tight", loss ? "text-danger" : "text-ink")}>{inrCompact(r.monthly_operating_profit)}</p>
-      <dl className="mt-3 divide-y divide-line border-t border-line text-[13px]">
+      <dl className="mt-3 divide-y divide-line border-t border-line text-[15px]">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-3 py-1.5">
             <dt className="flex items-center gap-1 text-muted">{row.label}{row.info && <InfoTip>{row.info}</InfoTip>}</dt>

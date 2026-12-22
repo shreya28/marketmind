@@ -84,7 +84,7 @@ function DirectoryInner() {
             <span className={b.name.startsWith("Unnamed ") ? "text-muted italic" : undefined}>{b.name}</span>
             {b.is_demo && <DemoBadge />}
           </p>
-          <p className="truncate text-[12px] text-muted">{[b.address, b.locality].filter(Boolean).join(", ") || "Address not recorded"}</p>
+          <p className="truncate text-[14px] text-muted">{[b.address, b.locality].filter(Boolean).join(", ") || "Address not recorded"}</p>
         </div>
       ),
     },
@@ -102,12 +102,12 @@ function DirectoryInner() {
             <span className="h-1.5 w-14 overflow-hidden rounded-full bg-sunken">
               <span className="block h-full rounded-full bg-sage" style={{ width: `${(have / total) * 100}%` }} />
             </span>
-            <span className="tabular w-8 text-[12px] text-muted">{have}/{total}</span>
+            <span className="tabular w-8 text-[14px] text-muted">{have}/{total}</span>
           </span>
         );
       },
     },
-    { id: "updated", header: "Updated", sortKey: "updated_at", align: "right", cell: (b) => <span className="text-[12.5px] text-muted">{relative(b.updated_at)}</span> },
+    { id: "updated", header: "Updated", sortKey: "updated_at", align: "right", cell: (b) => <span className="text-[14.5px] text-muted">{relative(b.updated_at)}</span> },
   ], []);
 
   function exportCsv() {
@@ -161,7 +161,7 @@ function DirectoryInner() {
             <option value="active">Active</option>
             <option value="archived">Archived</option>
           </NativeSelect>
-          <label className="flex items-center gap-2 px-1 text-[13px] text-ink-2">
+          <label className="flex items-center gap-2 px-1 text-[15px] text-ink-2">
             <Switch checked={includeDemo} onCheckedChange={(v) => set({ demo: v ? null : "0" })} aria-label="Include demo records" />
             Demo records
           </label>
@@ -190,7 +190,7 @@ function DirectoryInner() {
           />
         )}
       </Card>
-      {list.data && <p className="mt-3 text-[12.5px] text-muted">{num(list.data.total)} records. Business data © OpenStreetMap contributors (ODbL) and analyst entries.</p>}
+      {list.data && <p className="mt-3 text-[14.5px] text-muted">{num(list.data.total)} records. Business data © OpenStreetMap contributors (ODbL) and analyst entries.</p>}
 
       <BusinessFormDialog open={addOpen} onOpenChange={setAddOpen} onSaved={(b) => router.push(`/directory/${b.id}`)} />
     </>

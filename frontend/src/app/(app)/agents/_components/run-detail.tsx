@@ -23,11 +23,11 @@ function Json({ label, value }: { label: string; value: unknown }) {
   const empty = !value || (typeof value === "object" && Object.keys(value as object).length === 0);
   return (
     <div className="min-w-0">
-      <p className="mb-1 text-[12px] font-medium text-muted">{label}</p>
+      <p className="mb-1 text-[14px] font-medium text-muted">{label}</p>
       {empty ? (
-        <p className="text-[12px] text-muted">None</p>
+        <p className="text-[14px] text-muted">None</p>
       ) : (
-        <pre className="max-h-72 overflow-auto rounded-[8px] border border-line bg-sunken px-3 py-2 font-mono text-[11.5px] leading-5 text-ink-2">
+        <pre className="max-h-72 overflow-auto rounded-[8px] border border-line bg-sunken px-3 py-2 font-mono text-[13.5px] leading-5 text-ink-2">
           {JSON.stringify(value, null, 2)}
         </pre>
       )}
@@ -52,12 +52,12 @@ function Timeline({ steps, running }: { steps: AgentStep[]; running: boolean }) 
           <StepIcon status={s.status} />
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="text-[13.5px] font-medium text-ink">{s.agent_label}</span>
+              <span className="text-[15.5px] font-medium text-ink">{s.agent_label}</span>
               {s.tool && <Badge tone="outline"><Wrench />{s.tool}</Badge>}
-              <span className="tabular ml-auto text-[12px] text-muted">{duration(s.duration_ms)}</span>
+              <span className="tabular ml-auto text-[14px] text-muted">{duration(s.duration_ms)}</span>
             </div>
-            <p className="mt-0.5 text-[13px] leading-5 text-ink-2">{s.action}</p>
-            {s.error && <p className="mt-1 text-[12.5px] leading-5 text-danger">{s.error}</p>}
+            <p className="mt-0.5 text-[15px] leading-5 text-ink-2">{s.action}</p>
+            {s.error && <p className="mt-1 text-[14.5px] leading-5 text-danger">{s.error}</p>}
             <div className="mt-2">
               <Details summary={<span>Input and output <span className="font-normal text-muted">(step {s.seq})</span></span>}>
                 <div className="grid gap-3 lg:grid-cols-2">
@@ -70,7 +70,7 @@ function Timeline({ steps, running }: { steps: AgentStep[]; running: boolean }) 
         </li>
       ))}
       {running && (
-        <li className="flex items-center gap-3 text-[13px] text-muted" aria-live="polite">
+        <li className="flex items-center gap-3 text-[15px] text-muted" aria-live="polite">
           <span className="grid size-6 place-items-center"><Spinner /></span>
           Working on the next step…
         </li>
@@ -91,14 +91,14 @@ function Plan({ plan, steps, active }: { plan: string[]; steps: AgentStep[]; act
           <li key={`${p}-${i}`} className="flex items-center gap-1.5">
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] leading-5",
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[14px] leading-5",
                 state === "done" && "border-success/30 bg-success-soft text-ink-2",
                 state === "failed" && "border-danger/30 bg-danger-soft text-ink-2",
                 state === "current" && "border-primary/40 bg-primary-soft text-ink",
                 state === "pending" && "border-line bg-surface-2 text-muted",
               )}
             >
-              <span className="tabular text-[11px] text-muted">{i + 1}</span>
+              <span className="tabular text-[13px] text-muted">{i + 1}</span>
               {p}
               {state === "current" && <Spinner className="size-3 border-[1.5px]" />}
             </span>
@@ -111,7 +111,7 @@ function Plan({ plan, steps, active }: { plan: string[]; steps: AgentStep[]; act
 
 function List({ items, className }: { items: string[]; className?: string }) {
   return (
-    <ul className={cn("list-disc space-y-1.5 pl-5 text-[13.5px] leading-6 text-ink-2", className)}>
+    <ul className={cn("list-disc space-y-1.5 pl-5 text-[15.5px] leading-6 text-ink-2", className)}>
       {items.map((t, i) => <li key={i}>{t}</li>)}
     </ul>
   );
@@ -121,10 +121,10 @@ function Section({ title, badge, caption, children }: { title: string; badge?: R
   return (
     <section>
       <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+        <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
         {badge}
       </div>
-      {caption && <p className="mb-2 text-[12.5px] leading-5 text-muted">{caption}</p>}
+      {caption && <p className="mb-2 text-[14.5px] leading-5 text-muted">{caption}</p>}
       {children}
     </section>
   );
@@ -144,8 +144,8 @@ function Artifacts({ a }: { a: AgentResult["artifacts"] }) {
           <Link key={l.href} href={l.href} className="group flex items-start gap-3 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 hover:border-primary/40 hover:bg-primary-soft/40">
             <FileText className="mt-0.5 size-4 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[13.5px] font-medium text-ink">{l.label}</span>
-              <span className="block text-[12px] text-muted">{l.note}</span>
+              <span className="block text-[15.5px] font-medium text-ink">{l.label}</span>
+              <span className="block text-[14px] text-muted">{l.note}</span>
             </span>
             <ExternalLink className="mt-0.5 size-3.5 text-muted group-hover:text-primary" />
           </Link>
@@ -170,7 +170,7 @@ function Result({ r }: { r: AgentResult }) {
 
         {r.ai_summary && (
           <Section title="Summary" badge={<EvidenceBadge type="ai_generated" />} caption={`Written by ${chatLabel(r.llm_backend)} from the points below only. Check it against them.`}>
-            <p className="rounded-[10px] border border-ochre/25 bg-ochre-soft/50 px-3.5 py-2.5 text-[13.5px] leading-6 whitespace-pre-wrap text-ink-2">{r.ai_summary}</p>
+            <p className="rounded-[10px] border border-ochre/25 bg-ochre-soft/50 px-3.5 py-2.5 text-[15.5px] leading-6 whitespace-pre-wrap text-ink-2">{r.ai_summary}</p>
           </Section>
         )}
 
@@ -194,7 +194,7 @@ function Result({ r }: { r: AgentResult }) {
 
         {r.recommendations.length > 0 && (
           <Section title="Recommended next steps">
-            <ul className="space-y-1.5 text-[13.5px] leading-6 text-ink-2">
+            <ul className="space-y-1.5 text-[15.5px] leading-6 text-ink-2">
               {r.recommendations.map((t, i) => (
                 <li key={i} className="flex gap-2"><Lightbulb className="mt-1 size-4 shrink-0 text-primary" />{t}</li>
               ))}
@@ -209,10 +209,10 @@ function Result({ r }: { r: AgentResult }) {
             <ol className="space-y-2">
               {r.citations.map((c) => (
                 <li key={`${c.n}-${c.chunk_id}`} className="flex gap-2.5 rounded-[10px] border border-line bg-surface-2 px-3.5 py-2.5">
-                  <span className="tabular mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary-soft text-[11px] font-semibold text-primary">{c.n}</span>
+                  <span className="tabular mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary-soft text-[13px] font-semibold text-primary">{c.n}</span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-ink"><BookOpen className="mr-1 inline size-3.5 text-muted" />{c.document_title ?? "Untitled document"}<span className="font-normal text-muted">, {c.locator}</span></p>
-                    <p className="mt-0.5 line-clamp-3 text-[12.5px] leading-5 text-ink-2">{c.excerpt}</p>
+                    <p className="text-[15px] font-medium text-ink"><BookOpen className="mr-1 inline size-3.5 text-muted" />{c.document_title ?? "Untitled document"}<span className="font-normal text-muted">, {c.locator}</span></p>
+                    <p className="mt-0.5 line-clamp-3 text-[14.5px] leading-5 text-ink-2">{c.excerpt}</p>
                   </div>
                 </li>
               ))}
@@ -254,19 +254,19 @@ export function RunDetail({ runId }: { runId: number }) {
           action={<RunStatusBadge status={run.status} />}
         />
         <CardBody className="space-y-4">
-          <blockquote className="rounded-[10px] border-l-2 border-primary bg-surface-2 px-3.5 py-2.5 text-[14px] leading-6 text-ink">
+          <blockquote className="rounded-[10px] border-l-2 border-primary bg-surface-2 px-3.5 py-2.5 text-[16px] leading-6 text-ink">
             {run.request}
           </blockquote>
           {run.plan.length > 0 ? (
             <div>
-              <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] text-muted"><ListChecks className="size-3.5" />Plan chosen by the supervisor</p>
+              <p className="mb-1.5 flex items-center gap-1.5 text-[14.5px] text-muted"><ListChecks className="size-3.5" />Plan chosen by the supervisor</p>
               <Plan plan={run.plan} steps={steps} active={active} />
             </div>
           ) : active ? (
-            <p className="flex items-center gap-2 text-[13px] text-muted"><Spinner />The supervisor is reading the request and choosing a plan…</p>
+            <p className="flex items-center gap-2 text-[15px] text-muted"><Spinner />The supervisor is reading the request and choosing a plan…</p>
           ) : null}
           {run.llm_backend && (
-            <p className="text-[12px] text-muted">Language model for this run: {chatLabel(run.llm_backend)}. It writes only the summary; the other sections are assembled from tool outputs.</p>
+            <p className="text-[14px] text-muted">Language model for this run: {chatLabel(run.llm_backend)}. It writes only the summary; the other sections are assembled from tool outputs.</p>
           )}
         </CardBody>
       </Card>
@@ -291,9 +291,9 @@ export function RunDetail({ runId }: { runId: number }) {
           {steps.length ? (
             <Timeline steps={steps} running={active} />
           ) : active ? (
-            <p className="flex items-center gap-2 text-[13px] text-muted"><Spinner />Waiting for the first step…</p>
+            <p className="flex items-center gap-2 text-[15px] text-muted"><Spinner />Waiting for the first step…</p>
           ) : (
-            <p className="text-[13px] text-muted">No steps were recorded for this run.</p>
+            <p className="text-[15px] text-muted">No steps were recorded for this run.</p>
           )}
         </CardBody>
       </Card>

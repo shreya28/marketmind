@@ -47,7 +47,7 @@ function Appearance() {
             return (
               <button key={t.value} type="button" role="radio" aria-checked={active} onClick={() => setTheme(t.value)}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center gap-1.5 rounded-[12px] border px-3 py-3 text-[13px] transition-colors",
+                  "flex cursor-pointer flex-col items-center gap-1.5 rounded-[12px] border px-3 py-3 text-[15px] transition-colors",
                   active ? "border-primary bg-primary-soft text-ink" : "border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink",
                 )}>
                 <Icon className="size-5" />
@@ -70,14 +70,14 @@ function Account() {
       <CardBody>
         {me.isError ? <ErrorState error={me.error} onRetry={() => me.refetch()} /> : !u ? <Skeleton className="h-32" /> : (
           <>
-            <dl className="grid gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-2">
-              <div><dt className="text-[12.5px] text-muted">Name</dt><dd className="text-ink">{u.full_name}</dd></div>
-              <div><dt className="text-[12.5px] text-muted">Email</dt><dd className="break-all text-ink">{u.email}</dd></div>
-              <div><dt className="text-[12.5px] text-muted">Role</dt><dd><Badge tone="primary">{ROLE[u.role]?.label ?? u.role}</Badge></dd></div>
-              <div><dt className="text-[12.5px] text-muted">Last sign-in</dt><dd className="text-ink">{u.last_login_at ? relative(u.last_login_at) : "Not recorded"}</dd></div>
-              <div><dt className="text-[12.5px] text-muted">Member since</dt><dd className="text-ink">{date(u.created_at)}</dd></div>
+            <dl className="grid gap-x-6 gap-y-3 text-[15.5px] sm:grid-cols-2">
+              <div><dt className="text-[14.5px] text-muted">Name</dt><dd className="text-ink">{u.full_name}</dd></div>
+              <div><dt className="text-[14.5px] text-muted">Email</dt><dd className="break-all text-ink">{u.email}</dd></div>
+              <div><dt className="text-[14.5px] text-muted">Role</dt><dd><Badge tone="primary">{ROLE[u.role]?.label ?? u.role}</Badge></dd></div>
+              <div><dt className="text-[14.5px] text-muted">Last sign-in</dt><dd className="text-ink">{u.last_login_at ? relative(u.last_login_at) : "Not recorded"}</dd></div>
+              <div><dt className="text-[14.5px] text-muted">Member since</dt><dd className="text-ink">{date(u.created_at)}</dd></div>
             </dl>
-            <p className="mt-4 text-[13px] leading-5 text-muted">
+            <p className="mt-4 text-[15px] leading-5 text-muted">
               {ROLE[u.role]?.help} To change your name or password, ask an administrator.
             </p>
           </>
@@ -92,7 +92,7 @@ function Privacy() {
     <Card>
       <CardHeader title="Data and privacy" icon={<ShieldCheck />} />
       <CardBody>
-        <ul className="space-y-3 text-[13.5px] leading-6 text-ink-2">
+        <ul className="space-y-3 text-[15.5px] leading-6 text-ink-2">
           <li>
             <span className="font-medium text-ink">Business data. </span>
             Most business records come from OpenStreetMap, © OpenStreetMap contributors, available under the{" "}
@@ -124,7 +124,7 @@ function About() {
   return (
     <Card>
       <CardHeader title="About" icon={<Info />} />
-      <CardBody className="space-y-3 text-[13.5px] text-ink-2">
+      <CardBody className="space-y-3 text-[15.5px] text-ink-2">
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[160px_1fr]">
           <dt className="text-muted">Application</dt><dd className="text-ink">MarketMind Intelligence</dd>
           <dt className="text-muted">Version</dt><dd className="tabular text-ink">{APP_VERSION}</dd>
@@ -132,7 +132,7 @@ function About() {
         <a href="/api/docs" target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-primary hover:underline">
           API reference<ExternalLink className="size-3.5" aria-hidden />
         </a>
-        <p className="text-[12.5px] text-muted">Interactive documentation of every endpoint. Calls made from it use your current session and role.</p>
+        <p className="text-[14.5px] text-muted">Interactive documentation of every endpoint. Calls made from it use your current session and role.</p>
       </CardBody>
     </Card>
   );

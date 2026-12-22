@@ -108,7 +108,7 @@ export function GeneratePanel({ onCreated }: { onCreated: (r: Report) => void })
     switch (k) {
       case "region_id":
         return (
-          <div key={k} className="rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px]">
+          <div key={k} className="rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[15px]">
             <span className="text-muted">Study area: </span>
             <span className="text-ink">{region ? `${region.name}, ${region.state}` : "Loading…"}</span>
           </div>
@@ -180,7 +180,7 @@ export function GeneratePanel({ onCreated }: { onCreated: (r: Report) => void })
             )}
             <Button type="submit" className="w-full" disabled={!ready} loading={create.isPending}>Generate report</Button>
             {type && required.has("factors") && !hasFactor && (
-              <p className="text-[12.5px] text-muted">Add at least one factor to generate a PESTLE report.</p>
+              <p className="text-[14.5px] text-muted">Add at least one factor to generate a PESTLE report.</p>
             )}
           </form>
         )}
@@ -194,8 +194,8 @@ function FactorsEditor({ factors, onChange }: { factors: Factors; onChange: (f: 
     onChange({ ...factors, [d]: factors[d].map((f, j) => (j === i ? { ...f, ...patch } : f)) });
   return (
     <div className="space-y-2">
-      <p className="text-[13px] font-medium text-ink-2">PESTLE factors</p>
-      <Notice className="text-[12.5px] leading-5">Name a source for each factor. Unsourced factors are labelled as opinions in the report.</Notice>
+      <p className="text-[15px] font-medium text-ink-2">PESTLE factors</p>
+      <Notice className="text-[14.5px] leading-5">Name a source for each factor. Unsourced factors are labelled as opinions in the report.</Notice>
       {PESTLE.map((d) => (
         <Details key={d} summary={`${d[0].toUpperCase()}${d.slice(1)} (${factors[d].length})`}>
           <div className="space-y-3">

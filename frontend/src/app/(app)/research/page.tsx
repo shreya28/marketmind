@@ -91,10 +91,10 @@ export default function ResearchPage() {
                   <Link key={p.id} href={`/research/${p.id}`}
                     className="group flex flex-col rounded-[14px] border border-line bg-surface p-4 shadow-sm transition-colors hover:border-line-strong hover:bg-surface-2">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="line-clamp-2 text-[15px] font-semibold text-ink group-hover:text-primary">{p.title}</h2>
+                      <h2 className="line-clamp-2 text-[17px] font-semibold text-ink group-hover:text-primary">{p.title}</h2>
                       <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>
                     </div>
-                    <p className="mt-1.5 line-clamp-3 text-[13px] leading-5 text-muted">{p.objective}</p>
+                    <p className="mt-1.5 line-clamp-3 text-[15px] leading-5 text-muted">{p.objective}</p>
                     {(p.industry || p.dimensions.length > 0) && (
                       <div className="mt-3 flex flex-wrap gap-1">
                         {p.industry && <Badge tone="outline">{p.industry}</Badge>}
@@ -103,7 +103,7 @@ export default function ResearchPage() {
                       </div>
                     )}
                     <div className="mt-auto pt-4">
-                      <div className="mb-1.5 flex items-center justify-between text-[12px] text-muted">
+                      <div className="mb-1.5 flex items-center justify-between text-[14px] text-muted">
                         <span className="tabular">{written} of {totalSections} sections written</span>
                         <span className="tabular">{num(p.source_links.length)} {p.source_links.length === 1 ? "source" : "sources"}</span>
                       </div>
@@ -111,7 +111,7 @@ export default function ResearchPage() {
                         aria-label="Sections written">
                         <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
                       </div>
-                      <p className="mt-2 text-[12px] text-muted">Updated {relative(p.updated_at)}</p>
+                      <p className="mt-2 text-[14px] text-muted">Updated {relative(p.updated_at)}</p>
                     </div>
                   </Link>
                 );

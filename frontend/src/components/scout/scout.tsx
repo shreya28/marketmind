@@ -564,7 +564,7 @@ export function Scout() {
             key={bubble.id}
             data-testid="scout-bubble"
             role="status"
-            className={cn("pointer-events-auto fixed top-0 left-0 cursor-pointer rounded-[14px] border border-line bg-surface px-3 py-2 text-[13px] leading-5 text-ink shadow-lg")}
+            className={cn("pointer-events-auto fixed top-0 left-0 cursor-pointer rounded-[14px] border border-line bg-surface px-3 py-2 text-[15px] leading-5 text-ink shadow-lg")}
             style={{ width: pos.bubble.rect.w }}
             initial={{ opacity: 0, x: pos.bubble.rect.x, y: pos.bubble.rect.y + 6 }}
             animate={{ opacity: 1, x: pos.bubble.rect.x, y: pos.bubble.rect.y }}

@@ -172,12 +172,12 @@ export default function GeoPage() {
             <Input aria-label="Find a place" placeholder="Find a town or village" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
             {places.data && search.length >= 2 && (
               <ul className="absolute inset-x-0 top-10 z-20 max-h-60 overflow-y-auto rounded-[10px] border border-line bg-surface py-1 shadow-lg">
-                {places.data.results.length === 0 && <li className="px-3 py-2 text-[13px] text-muted">No place by that name in the gazetteer.</li>}
+                {places.data.results.length === 0 && <li className="px-3 py-2 text-[15px] text-muted">No place by that name in the gazetteer.</li>}
                 {places.data.results.map((p) => (
                   <li key={`${p.name}-${p.latitude}`}>
-                    <button className="flex w-full cursor-pointer items-center justify-between px-3 py-1.5 text-left text-[13px] hover:bg-sunken"
+                    <button className="flex w-full cursor-pointer items-center justify-between px-3 py-1.5 text-left text-[15px] hover:bg-sunken"
                       onClick={() => { mapRef.current?.flyTo(p.longitude, p.latitude, 14); setSearch(""); }}>
-                      <span className="text-ink">{p.name}</span><span className="text-[12px] capitalize text-muted">{p.place_type}</span>
+                      <span className="text-ink">{p.name}</span><span className="text-[14px] capitalize text-muted">{p.place_type}</span>
                     </button>
                   </li>
                 ))}
@@ -185,12 +185,12 @@ export default function GeoPage() {
             )}
           </div>
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-muted"><Layers className="size-3.5" />Show</p>
+            <p className="mb-1.5 flex items-center gap-1.5 text-[14px] font-medium text-muted"><Layers className="size-3.5" />Show</p>
             <div className="grid grid-cols-3 gap-1">
               {MODES.map((m) => (
                 <Tooltip key={m.key} content={m.key === "contours" ? contourHint(contourGrid) : m.hint}>
                   <button onClick={() => setMode(m.key)} aria-pressed={mode === m.key}
-                    className={cn("h-8 cursor-pointer rounded-[8px] text-[12.5px] font-medium transition-colors", mode === m.key ? "bg-primary text-primary-ink" : "bg-sunken text-ink-2 hover:text-ink")}>
+                    className={cn("h-8 cursor-pointer rounded-[8px] text-[14.5px] font-medium transition-colors", mode === m.key ? "bg-primary text-primary-ink" : "bg-sunken text-ink-2 hover:text-ink")}>
                     {m.label}
                   </button>
                 </Tooltip>
@@ -198,15 +198,15 @@ export default function GeoPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <NativeSelect aria-label="Industry filter" value={industry} onChange={(e) => setIndustry(e.target.value)} className="h-8 text-[12.5px]">
+            <NativeSelect aria-label="Industry filter" value={industry} onChange={(e) => setIndustry(e.target.value)} className="h-8 text-[14.5px]">
               <option value="">All industries</option>
               {tax?.industries.map((i) => <option key={i} value={i}>{i}</option>)}
             </NativeSelect>
-            <NativeSelect aria-label="Business type to plan for" value={target} onChange={(e) => { setTarget(e.target.value); setSite(null); analysis.reset(); setPins([]); }} className="h-8 text-[12.5px]">
+            <NativeSelect aria-label="Business type to plan for" value={target} onChange={(e) => { setTarget(e.target.value); setSite(null); analysis.reset(); setPins([]); }} className="h-8 text-[14.5px]">
               {tax?.categories.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </NativeSelect>
           </div>
-          <p className="-mt-1 text-[11.5px] text-muted">The second list sets the business type for gaps and site analysis.</p>
+          <p className="-mt-1 text-[13.5px] text-muted">The second list sets the business type for gaps and site analysis.</p>
           <div className="flex gap-2">
             <Button size="sm" variant={picking ? "primary" : "subtle"} className="flex-1" data-scout-react="analyse-site" onClick={() => { if (!picking) setPanelOpen(false); setPicking((p) => !p); }}>
               <Crosshair />{picking ? "Click the map" : "Analyse a site"}
@@ -220,8 +220,8 @@ export default function GeoPage() {
         {/* View controls */}
         <div className="absolute top-3 right-14 z-10 flex gap-1.5">
           <div className="flex rounded-[10px] border border-line bg-surface/95 p-0.5 shadow-md backdrop-blur" role="group" aria-label="Map view">
-            <button onClick={() => setThreeD(false)} aria-pressed={!threeD} className={cn("flex h-7 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[12.5px] font-medium", !threeD ? "bg-ink text-bg" : "text-ink-2")}><Square className="size-3.5" />2D</button>
-            <button onClick={() => setThreeD(true)} aria-pressed={threeD} className={cn("flex h-7 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[12.5px] font-medium", threeD ? "bg-ink text-bg" : "text-ink-2")}><Box className="size-3.5" />3D</button>
+            <button onClick={() => setThreeD(false)} aria-pressed={!threeD} className={cn("flex h-7 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[14.5px] font-medium", !threeD ? "bg-ink text-bg" : "text-ink-2")}><Square className="size-3.5" />2D</button>
+            <button onClick={() => setThreeD(true)} aria-pressed={threeD} className={cn("flex h-7 cursor-pointer items-center gap-1 rounded-[8px] px-2.5 text-[14.5px] font-medium", threeD ? "bg-ink text-bg" : "text-ink-2")}><Box className="size-3.5" />3D</button>
           </div>
           <Button variant="secondary" size="icon-sm" className="bg-surface/95 shadow-md" aria-label={full ? "Exit full screen" : "Full screen"}
             onClick={() => (document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen())}>
@@ -232,15 +232,15 @@ export default function GeoPage() {
         {/* Legend */}
         <div data-scout-panel="geo.legend" className="absolute bottom-8 left-3 z-10 max-w-[min(520px,calc(100%-1.5rem))] rounded-[12px] border border-line bg-surface/95 px-3 py-2 shadow-md backdrop-blur">
           {mode === "gaps" ? (
-            <p className="flex items-center gap-2 text-[12px] text-ink-2"><span className="size-3 rounded-[3px] border border-ochre bg-ochre/50" />No {targetLabel.toLowerCase()} in a busy 1 km cell ({num(gaps.data?.cells.length ?? 0)} cells). Leads, not proof of demand.</p>
+            <p className="flex items-center gap-2 text-[14px] text-ink-2"><span className="size-3 rounded-[3px] border border-ochre bg-ochre/50" />No {targetLabel.toLowerCase()} in a busy 1 km cell ({num(gaps.data?.cells.length ?? 0)} cells). Leads, not proof of demand.</p>
           ) : mode === "contours" ? (
-            <p className="text-[12px] text-ink-2">{contourHint(contourGrid)}</p>
+            <p className="text-[14px] text-ink-2">{contourHint(contourGrid)}</p>
           ) : mode === "hex" || mode === "heat" ? (
-            <p className="text-[12px] text-ink-2">Darker {mode === "hex" ? "and taller hexagons hold" : "areas hold"} more businesses.</p>
+            <p className="text-[14px] text-ink-2">Darker {mode === "hex" ? "and taller hexagons hold" : "areas hold"} more businesses.</p>
           ) : (
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {industriesShown.slice(0, 9).map(([ind, n]) => (
-                <li key={ind} className="flex items-center gap-1.5 text-[11.5px] text-ink-2">
+                <li key={ind} className="flex items-center gap-1.5 text-[13.5px] text-ink-2">
                   <span className="size-2.5 rounded-full" style={{ background: rgb(INDUSTRY_COLOURS[ind] ?? [128, 134, 144]) }} />{ind}<span className="text-muted">{n}</span>
                 </li>
               ))}
@@ -264,7 +264,7 @@ export default function GeoPage() {
           </aside>
         )}
       </div>
-      <p className="mt-2 text-[12px] text-muted">
+      <p className="mt-2 text-[14px] text-muted">
         Basemap © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors (ODbL). 3D buildings appear only where OpenStreetMap has footprints.
         {" "}<Link href="/directory" className="text-primary hover:underline">Browse the records</Link>
       </p>
@@ -275,9 +275,9 @@ export default function GeoPage() {
         {compare.error && <ErrorState error={compare.error} />}
         {compare.data && (
           <div className="relative overflow-x-auto">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-[15.5px]">
               <thead>
-                <tr className="border-b border-line text-left text-[12px] text-muted">
+                <tr className="border-b border-line text-left text-[14px] text-muted">
                   <th className="py-2 font-medium">Indicator</th>
                   {compare.data.locations.map((l) => <th key={l.label} className="py-2 text-right font-medium">{l.label}</th>)}
                 </tr>
@@ -288,13 +288,13 @@ export default function GeoPage() {
                     <td className="py-2 text-ink-2">{ind.label}</td>
                     {compare.data!.locations.map((l) => {
                       const v = l.indicators[i];
-                      return <td key={l.label} className="py-2 text-right text-ink">{v.value === null ? "None" : v.key === "nearest_competitor" ? `${num(v.value)} m` : num(v.value)}{v.level && <span className="ml-1.5 text-[11.5px] text-muted">{v.level}</span>}</td>;
+                      return <td key={l.label} className="py-2 text-right text-ink">{v.value === null ? "None" : v.key === "nearest_competitor" ? `${num(v.value)} m` : num(v.value)}{v.level && <span className="ml-1.5 text-[13.5px] text-muted">{v.level}</span>}</td>;
                     })}
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-3 text-[12.5px] text-muted">Counts of businesses in this directory. Use them to shortlist sites, then check footfall and rents on the ground.</p>
+            <p className="mt-3 text-[14.5px] text-muted">Counts of businesses in this directory. Use them to shortlist sites, then check footfall and rents on the ground.</p>
           </div>
         )}
       </Dialog>

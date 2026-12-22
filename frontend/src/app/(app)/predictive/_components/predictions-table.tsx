@@ -93,7 +93,7 @@ export function PredictionsTable({ regionId, hasModels }: { regionId: number | u
       />
       {hasModels && q.data && (
         <div className="flex flex-wrap items-end gap-3 px-5 pb-3">
-          <label className="flex flex-col gap-1 text-[12px] text-muted">
+          <label className="flex flex-col gap-1 text-[14px] text-muted">
             Reading
             <NativeSelect
               value={signal}
@@ -106,7 +106,7 @@ export function PredictionsTable({ regionId, hasModels }: { regionId: number | u
               <option value="above_expected">More than expected</option>
             </NativeSelect>
           </label>
-          <p className="pb-2 text-[12.5px] text-muted">
+          <p className="pb-2 text-[14.5px] text-muted">
             Sorted by residual, lowest first. A cell with fewer businesses than expected is a prompt to investigate, not
             evidence of unmet demand.
           </p>

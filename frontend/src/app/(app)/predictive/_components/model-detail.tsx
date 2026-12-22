@@ -22,7 +22,7 @@ function metric(m: MLModel, key: string): number | null {
 
 function SectionTitle({ children, info }: { children: React.ReactNode; info?: React.ReactNode }) {
   return (
-    <h3 className="mb-2 flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
+    <h3 className="mb-2 flex items-center gap-1.5 text-[15.5px] font-semibold text-ink">
       {children}
       {info && <InfoTip>{info}</InfoTip>}
     </h3>
@@ -74,10 +74,10 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
             <span>Held-out test set{nTest !== null && <span className="font-normal text-muted">, {num(nTest)} cells never seen in training</span>}</span>
           </SectionTitle>
           <div className="relative overflow-x-auto rounded-[10px] border border-line">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-[15.5px]">
               <caption className="sr-only">Test-set metrics compared with a mean baseline</caption>
               <thead>
-                <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
+                <tr className="border-b border-line bg-surface-2 text-left text-[14px] text-muted">
                   <th scope="col" className="px-3 py-2 font-medium">Metric</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Model</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Mean baseline</th>
@@ -115,7 +115,7 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
               </tbody>
             </table>
           </div>
-          <p className="mt-1.5 text-[12px] leading-5 text-muted">
+          <p className="mt-1.5 text-[14px] leading-5 text-muted">
             The mean baseline predicts the training-set average for every cell. A useful model must beat it.
           </p>
         </section>
@@ -125,10 +125,10 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
             Cross-validation{nTrain !== null && <span className="font-normal text-muted">, training split of {num(nTrain)} cells</span>}
           </SectionTitle>
           <div className="relative overflow-x-auto rounded-[10px] border border-line">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-[15.5px]">
               <caption className="sr-only">Candidate algorithms compared by cross-validated RMSE</caption>
               <thead>
-                <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
+                <tr className="border-b border-line bg-surface-2 text-left text-[14px] text-muted">
                   <th scope="col" className="px-3 py-2 font-medium">Candidate algorithm</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">CV RMSE (mean ± std)</th>
                   <th scope="col" className="px-3 py-2 font-medium"><span className="sr-only">Selection</span></th>
@@ -151,7 +151,7 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
             </table>
           </div>
           {cvMean !== null && (
-            <p className="mt-1.5 text-[12px] leading-5 text-muted">
+            <p className="mt-1.5 text-[14px] leading-5 text-muted">
               The lowest mean wins. Selected model: {num(cvMean, 2)} ± {num(cvStd, 2)}.
             </p>
           )}
@@ -164,20 +164,20 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
           {importance.length ? (
             <RankedBars data={importance} format={(v) => num(v, 3)} label="Increase in RMSE" />
           ) : (
-            <p className="text-[13px] text-muted">No feature importance was recorded for this version.</p>
+            <p className="text-[15px] text-muted">No feature importance was recorded for this version.</p>
           )}
         </section>
 
         <div className="grid gap-4 md:grid-cols-2">
           <section>
             <SectionTitle>Limitations</SectionTitle>
-            <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-5 text-ink-2">
+            <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-5 text-ink-2">
               {m.limitations.map((l) => <li key={l}>{l}</li>)}
             </ul>
           </section>
           <section>
             <SectionTitle>Data provenance</SectionTitle>
-            <dl className="space-y-1.5 text-[13px] leading-5">
+            <dl className="space-y-1.5 text-[15px] leading-5">
               <div className="flex items-center gap-2">
                 <dt className="text-muted">Source</dt>
                 <dd><EvidenceBadge type={m.data_provenance} /></dd>

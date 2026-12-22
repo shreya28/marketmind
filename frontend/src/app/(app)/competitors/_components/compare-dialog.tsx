@@ -68,16 +68,16 @@ export function CompareDialog({
         <Skeleton className="h-96" />
       ) : (
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+          <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
             <caption className="sr-only">Competitor comparison</caption>
             <thead>
               <tr className="border-b border-line">
-                <th scope="col" className="w-44 bg-surface-2 px-3 py-2.5 text-[12px] font-medium text-muted">Field</th>
+                <th scope="col" className="w-44 bg-surface-2 px-3 py-2.5 text-[14px] font-medium text-muted">Field</th>
                 {q.data.items.map((c) => (
                   <th key={c.business_id} scope="col" className="bg-surface-2 px-3 py-2.5 align-bottom">
-                    <span className="block text-[13.5px] font-semibold text-ink">{c.name}</span>
+                    <span className="block text-[15.5px] font-semibold text-ink">{c.name}</span>
                     {distances.has(c.business_id) && (
-                      <span className="tabular text-[12px] font-normal text-muted">{metres(distances.get(c.business_id))} away</span>
+                      <span className="tabular text-[14px] font-normal text-muted">{metres(distances.get(c.business_id))} away</span>
                     )}
                   </th>
                 ))}
@@ -86,7 +86,7 @@ export function CompareDialog({
             <tbody>
               {ROWS.map((r) => (
                 <tr key={r.label} className="border-b border-line last:border-0">
-                  <th scope="row" className="px-3 py-2.5 align-top text-[12.5px] font-medium text-ink-2">{r.label}</th>
+                  <th scope="row" className="px-3 py-2.5 align-top text-[14.5px] font-medium text-ink-2">{r.label}</th>
                   {q.data.items.map((c) => <td key={c.business_id} className="px-3 py-2.5 align-top text-ink">{r.render(c)}</td>)}
                 </tr>
               ))}

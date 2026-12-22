@@ -72,7 +72,7 @@ export default function PredictiveAnalyticsPage() {
 
         <TabsContent value="activity" className="space-y-4">
           <Card>
-            <CardBody className="pt-4 text-[13.5px] leading-6 text-ink-2">
+            <CardBody className="pt-4 text-[15.5px] leading-6 text-ink-2">
               <p>
                 The model asks: given the schools, banks, clinics, transport stops and other anchors in a ~500 m grid
                 cell, how many retail and food businesses would we expect there? Cells far below the estimate may be
@@ -81,12 +81,12 @@ export default function PredictiveAnalyticsPage() {
               {dataset.isLoading ? (
                 <Skeleton className="mt-2 h-5 w-72" />
               ) : ds ? (
-                <p className="mt-1.5 text-[12.5px] text-muted">
+                <p className="mt-1.5 text-[14.5px] text-muted">
                   Training data available for {region?.name}: {num(ds.rows)} grid cells with mapped businesses
                   ({num(ds.required)} needed). Demo records are excluded.
                 </p>
               ) : dataset.isError ? (
-                <p className="mt-1.5 text-[12.5px] text-danger">
+                <p className="mt-1.5 text-[14.5px] text-danger">
                   Couldn’t check how much training data is available: {errorMessage(dataset.error)}{" "}
                   <Button variant="link" size="sm" onClick={() => dataset.refetch()}>Try again</Button>
                 </p>

@@ -98,7 +98,7 @@ export function DocumentLibrary({
                 ref={fileRef}
                 type="file"
                 accept={ACCEPTED.join(",")}
-                className="h-auto py-1.5 file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-[13px] file:font-medium file:text-primary"
+                className="h-auto py-1.5 file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-[15px] file:font-medium file:text-primary"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
             </Field>
@@ -143,14 +143,14 @@ export function DocumentLibrary({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start gap-2">
-                    <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink" title={d.title}>{d.title}</p>
+                    <p className="min-w-0 flex-1 truncate text-[15.5px] font-medium text-ink" title={d.title}>{d.title}</p>
                     <StatusBadge status={d.status} />
                   </div>
-                  <p className="mt-0.5 truncate text-[12px] text-muted" title={d.filename}>
+                  <p className="mt-0.5 truncate text-[14px] text-muted" title={d.filename}>
                     {d.filename}, {bytes(d.size_bytes)}, added {relative(d.created_at)}
                   </p>
                   {d.status === "ready" && (
-                    <p className="mt-0.5 text-[12px] text-muted">
+                    <p className="mt-0.5 text-[14px] text-muted">
                       {num(d.chunk_count)} passages{d.page_count ? ` from ${num(d.page_count)} pages` : ""}.{" "}
                       <Tooltip content="The model used to turn passages into vectors for search.">
                         <span className="cursor-help underline decoration-dotted underline-offset-2">{embeddingLabel(d.embedding_model)}</span>
@@ -158,7 +158,7 @@ export function DocumentLibrary({
                     </p>
                   )}
                   {d.status === "failed" && d.error && (
-                    <p className="mt-1 text-[12px] leading-5 text-danger">{d.error}</p>
+                    <p className="mt-1 text-[14px] leading-5 text-danger">{d.error}</p>
                   )}
                 </div>
                 {can("analyst") && (
@@ -173,7 +173,7 @@ export function DocumentLibrary({
       </div>
 
       {selected.length > 0 && (
-        <div className="flex items-center justify-between gap-2 border-t border-line px-5 py-2.5 text-[12.5px] text-muted">
+        <div className="flex items-center justify-between gap-2 border-t border-line px-5 py-2.5 text-[14.5px] text-muted">
           Questions limited to {selected.length} {selected.length === 1 ? "document" : "documents"}.
           <Button variant="ghost" size="sm" onClick={() => onSelectedChange([])}>Search all</Button>
         </div>

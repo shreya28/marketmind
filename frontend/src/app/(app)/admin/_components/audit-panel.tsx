@@ -54,7 +54,7 @@ export function AuditPanel() {
       <CardHeader title="Audit log" icon={<ScrollText />}
         description="Every sign-in, change, export and approval, newest first. Entries cannot be edited or deleted from the app."
         action={
-          <NativeSelect aria-label="Filter by action" value={action} className="h-8 w-48 text-[13px]"
+          <NativeSelect aria-label="Filter by action" value={action} className="h-8 w-48 text-[15px]"
             onChange={(e) => { setAction(e.target.value); setPage(1); setOpen(null); }}>
             {ACTION_FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
           </NativeSelect>
@@ -68,10 +68,10 @@ export function AuditPanel() {
 
       {d && d.items.length > 0 && (
         <div className={cn("relative overflow-x-auto border-t border-line", q.isPlaceholderData && "opacity-60")}>
-          <table className="w-full text-left text-[13px]">
+          <table className="w-full text-left text-[15px]">
             <caption className="sr-only">Audit log</caption>
             <thead>
-              <tr className="border-b border-line bg-surface-2 text-[12px] text-muted">
+              <tr className="border-b border-line bg-surface-2 text-[14px] text-muted">
                 <th scope="col" className="w-8 px-3 py-2"><span className="sr-only">Expand</span></th>
                 <th scope="col" className="px-3 py-2 font-medium whitespace-nowrap">When</th>
                 <th scope="col" className="px-3 py-2 font-medium">Who</th>
@@ -94,23 +94,23 @@ export function AuditPanel() {
                       </td>
                       <td className="tabular px-3 py-2 whitespace-nowrap text-ink-2">{dateTime(e.created_at)}</td>
                       <td className="px-3 py-2 text-ink-2">{e.user_email ?? "System"}</td>
-                      <td className="px-3 py-2"><code className="font-mono text-[12px] text-ink">{e.action}</code></td>
+                      <td className="px-3 py-2"><code className="font-mono text-[14px] text-ink">{e.action}</code></td>
                       <td className="px-3 py-2 text-ink">{e.summary}</td>
                     </tr>
                     {expanded && (
                       <tr id={`audit-${e.id}`} className="border-b border-line bg-surface-2">
                         <td />
                         <td colSpan={4} className="px-3 pt-1 pb-3">
-                          <dl className="grid gap-x-6 gap-y-1 text-[12.5px] sm:grid-cols-3">
+                          <dl className="grid gap-x-6 gap-y-1 text-[14.5px] sm:grid-cols-3">
                             <div><dt className="text-muted">Entity</dt><dd className="text-ink-2">{e.entity_type}{e.entity_id ? ` #${e.entity_id}` : ""}</dd></div>
                             <div><dt className="text-muted">IP address</dt><dd className="text-ink-2">{e.ip_address ?? "Not recorded"}</dd></div>
                             <div><dt className="text-muted">Entry</dt><dd className="tabular text-ink-2">#{e.id}</dd></div>
                           </dl>
                           {Object.keys(e.details ?? {}).length > 0 ? (
-                            <pre className="mt-2 max-h-56 overflow-auto rounded-[8px] border border-line bg-sunken px-3 py-2 font-mono text-[12px] leading-5 text-ink-2">
+                            <pre className="mt-2 max-h-56 overflow-auto rounded-[8px] border border-line bg-sunken px-3 py-2 font-mono text-[14px] leading-5 text-ink-2">
                               {JSON.stringify(e.details, null, 2)}
                             </pre>
-                          ) : <p className="mt-2 text-[12.5px] text-muted">No further details were recorded.</p>}
+                          ) : <p className="mt-2 text-[14.5px] text-muted">No further details were recorded.</p>}
                         </td>
                       </tr>
                     )}
@@ -123,7 +123,7 @@ export function AuditPanel() {
       )}
 
       {d && d.total > 0 && (
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[13px] text-muted">
+        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[15px] text-muted">
           <span className="tabular">{num((page - 1) * PAGE_SIZE + 1)}–{num(Math.min(page * PAGE_SIZE, d.total))} of {num(d.total)}</span>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => { setPage(page - 1); setOpen(null); }}><ChevronLeft /></Button>

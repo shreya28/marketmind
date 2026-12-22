@@ -85,14 +85,14 @@ export default function OverviewPage() {
       />
 
       <div data-scout-panel="overview.filters" className="mb-6 flex flex-wrap items-end gap-2.5 rounded-[14px] border border-line bg-surface-2 p-3">
-        <label className="flex flex-col gap-1 text-[12px] text-muted">
+        <label className="flex flex-col gap-1 text-[14px] text-muted">
           Industry
           <NativeSelect value={industry} onChange={(e) => setIndustry(e.target.value)} className="w-48">
             <option value="">All industries</option>
             {tax?.industries.map((i) => <option key={i} value={i}>{i}</option>)}
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-muted">
+        <label className="flex flex-col gap-1 text-[14px] text-muted">
           Verification
           <NativeSelect value={verification} onChange={(e) => setVerification(e.target.value)} className="w-40">
             <option value="">Any status</option>
@@ -101,11 +101,11 @@ export default function OverviewPage() {
             <option value="needs_review">Needs review</option>
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-muted">
+        <label className="flex flex-col gap-1 text-[14px] text-muted">
           Added from
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-muted">
+        <label className="flex flex-col gap-1 text-[14px] text-muted">
           Added to
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
         </label>
@@ -137,7 +137,7 @@ export default function OverviewPage() {
       </div>
 
       {d && d.kpis.pending_approvals > 0 && (
-        <Link href="/pipelines?tab=approvals" className="mt-3 flex items-center gap-2 rounded-[12px] border border-warning/30 bg-warning-soft px-4 py-2.5 text-[13.5px] text-ink-2 hover:border-warning/60">
+        <Link href="/pipelines?tab=approvals" className="mt-3 flex items-center gap-2 rounded-[12px] border border-warning/30 bg-warning-soft px-4 py-2.5 text-[15.5px] text-ink-2 hover:border-warning/60">
           <ShieldAlert className="size-4 text-warning" />
           {d.kpis.pending_approvals} database {d.kpis.pending_approvals === 1 ? "change is" : "changes are"} waiting for approval.
           <span className="ml-auto font-medium text-ink">Review</span>
@@ -181,11 +181,11 @@ export default function OverviewPage() {
             action={<Button asChild variant="ghost" size="sm"><Link href="/pipelines">View all</Link></Button>} />
           <CardBody className="space-y-2.5">
             {d?.pipelines.map((p) => (
-              <div key={p.key} className="flex items-center gap-3 text-[13.5px]">
+              <div key={p.key} className="flex items-center gap-3 text-[15.5px]">
                 {p.status ? STATUS_ICON[p.status] ?? <Activity className="size-4 text-muted" /> : <Clock3 className="size-4 text-muted" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-ink">{p.name}</p>
-                  <p className="text-[12px] text-muted">
+                  <p className="text-[14px] text-muted">
                     {p.finished_at ? `${relative(p.finished_at)}, ${num(p.records_processed)} records, ${duration(p.duration_ms)}` : "Not run yet"}
                   </p>
                 </div>
@@ -207,13 +207,13 @@ export default function OverviewPage() {
           <CardBody>
             <ol className="space-y-3">
               {d?.timeline.slice(0, 7).map((t) => (
-                <li key={t.id} className="relative border-l border-line pl-3.5 text-[13px]">
+                <li key={t.id} className="relative border-l border-line pl-3.5 text-[15px]">
                   <span className="absolute top-1.5 -left-[3.5px] size-1.5 rounded-full bg-primary" />
                   <p className="leading-5 text-ink">{t.summary}</p>
-                  <p className="text-[12px] text-muted">{t.actor ?? "System"}, {relative(t.created_at)}</p>
+                  <p className="text-[14px] text-muted">{t.actor ?? "System"}, {relative(t.created_at)}</p>
                 </li>
               )) ?? <Skeleton className="h-40" />}
-              {d && d.timeline.length === 0 && <p className="text-[13px] text-muted">Nothing logged yet.</p>}
+              {d && d.timeline.length === 0 && <p className="text-[15px] text-muted">Nothing logged yet.</p>}
             </ol>
           </CardBody>
         </Card>
@@ -225,11 +225,11 @@ export default function OverviewPage() {
           <ul className="divide-y divide-line border-t border-line">
             {d?.recent_added.map((b) => (
               <li key={b.id}>
-                <Link href={`/directory/${b.id}`} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px] hover:bg-surface-2">
+                <Link href={`/directory/${b.id}`} className="flex items-center gap-3 px-5 py-2.5 text-[15.5px] hover:bg-surface-2">
                   <span className="min-w-0 flex-1 truncate text-ink">{b.name}</span>
                   {b.is_demo && <DemoBadge />}
                   <Badge>{titleCase(b.category)}</Badge>
-                  <span className="w-24 text-right text-[12px] text-muted">{relative(b.created_at)}</span>
+                  <span className="w-24 text-right text-[14px] text-muted">{relative(b.created_at)}</span>
                 </Link>
               </li>
             ))}
@@ -240,10 +240,10 @@ export default function OverviewPage() {
           <ul className="divide-y divide-line border-t border-line">
             {d?.recent_updated.map((b) => (
               <li key={b.id}>
-                <Link href={`/directory/${b.id}`} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px] hover:bg-surface-2">
+                <Link href={`/directory/${b.id}`} className="flex items-center gap-3 px-5 py-2.5 text-[15.5px] hover:bg-surface-2">
                   <span className="min-w-0 flex-1 truncate text-ink">{b.name}</span>
                   <VerificationBadge status={b.verification_status} />
-                  <span className="w-24 text-right text-[12px] text-muted">{relative(b.updated_at)}</span>
+                  <span className="w-24 text-right text-[14px] text-muted">{relative(b.updated_at)}</span>
                 </Link>
               </li>
             ))}
@@ -251,7 +251,7 @@ export default function OverviewPage() {
         </Card>
       </div>
 
-      {d && <p className="mt-6 max-w-3xl text-[12.5px] leading-5 text-muted">{d.provenance}</p>}
+      {d && <p className="mt-6 max-w-3xl text-[14.5px] leading-5 text-muted">{d.provenance}</p>}
     </>
   );
 }

@@ -43,7 +43,7 @@ function TooltipBox({ active, payload, label, format }: {
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 text-[12.5px] shadow-md">
+    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 text-[14.5px] shadow-md">
       {label !== undefined && <p className="mb-1 font-medium text-ink">{label}</p>}
       {payload.map((e) => (
         <p key={e.name} className="flex items-center gap-2 text-ink-2">
@@ -170,12 +170,12 @@ export function Donut({
           {centerLabel ?? (
             <div>
               <div className="tabular font-display text-2xl text-ink">{format(total)}</div>
-              <div className="text-[11.5px] text-muted">total</div>
+              <div className="text-[13.5px] text-muted">total</div>
             </div>
           )}
         </div>
       </div>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-[13px]">
+      <ul className="min-w-0 flex-1 space-y-1.5 text-[15px]">
         {data.map((r, i) => (
           <li key={String(r[nameKey])} className="flex items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.series[i % 8] }} />

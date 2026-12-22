@@ -33,8 +33,8 @@ function describeChat(backend: string): { label: string; model: string | null; t
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 py-2.5 sm:grid-cols-[200px_1fr] sm:gap-4">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="min-w-0 text-[13.5px] text-ink">{children}</dd>
+      <dt className="text-[15px] text-muted">{label}</dt>
+      <dd className="min-w-0 text-[15.5px] text-ink">{children}</dd>
     </div>
   );
 }
@@ -55,19 +55,19 @@ export function AiStatusCard() {
               <Row label="Chat and analysis">
                 <span className="flex flex-wrap items-center gap-2">
                   <Badge tone={chat.tone}>{chat.label}</Badge>
-                  {chat.model && <code className="font-mono text-[12.5px] text-ink-2">{chat.model}</code>}
+                  {chat.model && <code className="font-mono text-[14.5px] text-ink-2">{chat.model}</code>}
                 </span>
-                <p className="mt-1 text-[12.5px] leading-5 text-muted">{chat.note}</p>
+                <p className="mt-1 text-[14.5px] leading-5 text-muted">{chat.note}</p>
               </Row>
               <Row label="Document search embeddings">
-                <code className="font-mono text-[12.5px] text-ink-2">{d.embedding_backend}</code>
-                <p className="mt-1 text-[12.5px] leading-5 text-muted">
+                <code className="font-mono text-[14.5px] text-ink-2">{d.embedding_backend}</code>
+                <p className="mt-1 text-[14.5px] leading-5 text-muted">
                   {d.embedding_backend.startsWith("ollama:")
                     ? "Semantic search with a local embedding model."
                     : "Keyword (lexical) matching, because no embedding model is reachable."}
                 </p>
               </Row>
-              <Row label="Ollama address"><code className="font-mono text-[12.5px] break-all text-ink-2">{d.ollama_url}</code></Row>
+              <Row label="Ollama address"><code className="font-mono text-[14.5px] break-all text-ink-2">{d.ollama_url}</code></Row>
               <Row label="Installed Ollama models">
                 {d.ollama_models.length ? (
                   <span className="flex flex-wrap gap-1.5">{d.ollama_models.map((m) => <Badge key={m} tone="outline">{m}</Badge>)}</span>

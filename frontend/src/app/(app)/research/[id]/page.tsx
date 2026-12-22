@@ -86,12 +86,12 @@ export default function ResearchProjectPage() {
               <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>
               {p.industry && <Badge tone="outline">{p.industry}</Badge>}
               {p.dimensions.map((d) => <Badge key={d}>{d}</Badge>)}
-              <span className="text-[12.5px] text-muted">Started {date(p.created_at)}, updated {relative(p.updated_at)}</span>
+              <span className="text-[14.5px] text-muted">Started {date(p.created_at)}, updated {relative(p.updated_at)}</span>
             </>
           }
           actions={canEdit ? (
             <>
-              <label className="flex items-center gap-2 text-[13px] text-muted">
+              <label className="flex items-center gap-2 text-[15px] text-muted">
                 Status
                 <NativeSelect className="w-36" value={p.status} disabled={setStatus.isPending}
                   onChange={(e) => {

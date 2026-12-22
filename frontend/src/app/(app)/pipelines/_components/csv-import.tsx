@@ -67,14 +67,14 @@ export function CsvImport({ canRun }: { canRun: boolean }) {
       <CardHeader title="Import businesses from CSV" icon={<Upload />}
         description="Each row is validated and checked for duplicates exactly like the directory form, and attributed to the source you name." />
       <CardBody className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-        <div className="space-y-3 text-[13px] leading-6 text-ink-2">
+        <div className="space-y-3 text-[15px] leading-6 text-ink-2">
           <div>
             <p className="font-medium text-ink">Required columns</p>
-            <p className="font-mono text-[12.5px]">{REQUIRED.join(", ")}</p>
+            <p className="font-mono text-[14.5px]">{REQUIRED.join(", ")}</p>
           </div>
           <div>
             <p className="font-medium text-ink">Optional columns</p>
-            <p className="font-mono text-[12.5px]">{OPTIONAL.join(", ")}</p>
+            <p className="font-mono text-[14.5px]">{OPTIONAL.join(", ")}</p>
           </div>
           <p className="text-muted">
             The first row must be the header. Use UTF-8, up to 5 MB. <span className="font-mono">category</span> must be a
@@ -109,13 +109,13 @@ export function CsvImport({ canRun }: { canRun: boolean }) {
                 {SOURCE_TYPES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
               </NativeSelect>
             </Field>
-            <label className="flex items-center gap-2.5 text-[13px] text-ink-2">
+            <label className="flex items-center gap-2.5 text-[15px] text-ink-2">
               <Switch checked={isDemo} onCheckedChange={setIsDemo} aria-label="Mark rows as demo data" />
               Mark every row as synthetic demo data
             </label>
             <div className="flex items-center gap-3 pt-1">
               <Button type="submit" disabled={!ready} loading={upload.isPending}><Upload />Import CSV</Button>
-              {!ready && <span className="text-[12.5px] text-muted">Choose a file and name its source to continue.</span>}
+              {!ready && <span className="text-[14.5px] text-muted">Choose a file and name its source to continue.</span>}
             </div>
             {result && <ImportSummary run={result} />}
           </form>
@@ -129,7 +129,7 @@ export function CsvImport({ canRun }: { canRun: boolean }) {
 
 function ImportSummary({ run }: { run: PipelineRun }) {
   return (
-    <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-[13px]" role="status">
+    <div className="rounded-[12px] border border-line bg-surface-2 px-4 py-3 text-[15px]" role="status">
       <div className="flex items-center gap-2">
         <RunStatusBadge status={run.status} />
         <span className="text-ink">Import finished</span>
@@ -139,7 +139,7 @@ function ImportSummary({ run }: { run: PipelineRun }) {
       </p>
       {run.error_message && <p className="mt-1 text-danger">{run.error_message}</p>}
       {run.errors.length > 0 && (
-        <ul className="mt-2 max-h-40 space-y-0.5 overflow-auto text-[12.5px] text-muted">
+        <ul className="mt-2 max-h-40 space-y-0.5 overflow-auto text-[14.5px] text-muted">
           {run.errors.slice(0, 20).map((e, i) => <li key={i}><span className="text-ink-2">{e.record}:</span> {e.reason}</li>)}
           {run.errors.length > 20 && <li>The full list is in the run history above.</li>}
         </ul>

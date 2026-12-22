@@ -30,7 +30,7 @@ export function Dialog({
             <div>
               <D.Title className="font-display text-xl text-ink">{title}</D.Title>
               {description ? (
-                <D.Description className="mt-1 text-[13.5px] leading-5 text-muted">{description}</D.Description>
+                <D.Description className="mt-1 text-[15.5px] leading-5 text-muted">{description}</D.Description>
               ) : (
                 <D.Description className="sr-only">{typeof title === "string" ? title : "Dialog"}</D.Description>
               )}

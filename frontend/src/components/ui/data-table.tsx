@@ -65,7 +65,7 @@ export function DataTable<T extends RowData>({
   return (
     <div>
       <div className="relative overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[13.5px]">
+        <table className="w-full border-collapse text-left text-[15.5px]">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             {table.getHeaderGroups().map((group) => (
@@ -81,7 +81,7 @@ export function DataTable<T extends RowData>({
                       style={col?.width ? { width: col.width } : undefined}
                       aria-sort={active ? (sort!.startsWith("-") ? "descending" : "ascending") : undefined}
                       className={cn(
-                        "whitespace-nowrap bg-surface-2 text-[12px] font-medium text-muted",
+                        "whitespace-nowrap bg-surface-2 text-[14px] font-medium text-muted",
                         pad,
                         col?.align === "right" && "text-right",
                         col?.align === "center" && "text-center",
@@ -148,7 +148,7 @@ export function DataTable<T extends RowData>({
       </div>
       {!loading && rows.length === 0 && <div className="px-4 py-10">{empty}</div>}
       {onPage && total !== undefined && pageSize && total > 0 && (
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[13px] text-muted">
+        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[15px] text-muted">
           <span className="tabular">
             {num((page! - 1) * pageSize + 1)}–{num(Math.min(page! * pageSize, total))} of {num(total)}
           </span>

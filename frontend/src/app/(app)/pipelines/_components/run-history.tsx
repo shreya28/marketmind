@@ -46,7 +46,7 @@ function RunRow({ run, defaultOpen }: { run: PipelineRun; defaultOpen: boolean }
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 text-left text-[13px] hover:bg-surface-2"
+        className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 text-left text-[15px] hover:bg-surface-2"
       >
         <RunStatusBadge status={run.status} />
         <span className="text-ink">{dateTime(run.started_at)}</span>
@@ -58,7 +58,7 @@ function RunRow({ run, defaultOpen }: { run: PipelineRun; defaultOpen: boolean }
       </button>
       {open && (
         <div id={id} className="space-y-4 border-t border-line bg-surface-2 px-4 py-4">
-          <dl className="grid grid-cols-2 gap-3 text-[13px] sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 text-[15px] sm:grid-cols-4">
             {[
               ["Processed", run.records_processed],
               ["Inserted", run.records_inserted],
@@ -66,18 +66,18 @@ function RunRow({ run, defaultOpen }: { run: PipelineRun; defaultOpen: boolean }
               ["Rejected", run.records_rejected],
             ].map(([k, v]) => (
               <div key={k as string}>
-                <dt className="text-[12px] text-muted">{k}</dt>
+                <dt className="text-[14px] text-muted">{k}</dt>
                 <dd className="tabular text-ink">{num(v as number)}</dd>
               </div>
             ))}
           </dl>
           {run.error_message && (
-            <p className="rounded-[10px] border border-danger/25 bg-danger-soft px-3 py-2 text-[13px] text-ink-2">
+            <p className="rounded-[10px] border border-danger/25 bg-danger-soft px-3 py-2 text-[15px] text-ink-2">
               <span className="font-medium text-danger">Error: </span>{run.error_message}
             </p>
           )}
           {Object.keys(run.params ?? {}).length > 0 && (
-            <p className="text-[12.5px] text-muted">
+            <p className="text-[14.5px] text-muted">
               Parameters: {Object.entries(run.params)
                 .filter(([k]) => k !== "path")
                 .map(([k, v]) => `${k} = ${String(v)}`)
@@ -85,22 +85,22 @@ function RunRow({ run, defaultOpen }: { run: PipelineRun; defaultOpen: boolean }
             </p>
           )}
           <div>
-            <h4 className="mb-1.5 text-[12.5px] font-medium text-ink-2">Log</h4>
+            <h4 className="mb-1.5 text-[14.5px] font-medium text-ink-2">Log</h4>
             {run.log.length ? (
-              <pre className="max-h-64 overflow-auto rounded-[10px] border border-line bg-sunken px-3 py-2 font-mono text-[12px] leading-5 text-ink-2">
+              <pre className="max-h-64 overflow-auto rounded-[10px] border border-line bg-sunken px-3 py-2 font-mono text-[14px] leading-5 text-ink-2">
                 {run.log.join("\n")}
               </pre>
             ) : (
-              <p className="text-[12.5px] text-muted">{run.status === "running" ? "The log is written when the run finishes." : "No log lines were recorded."}</p>
+              <p className="text-[14.5px] text-muted">{run.status === "running" ? "The log is written when the run finishes." : "No log lines were recorded."}</p>
             )}
           </div>
           {run.errors.length > 0 && (
             <div>
-              <h4 className="mb-1.5 text-[12.5px] font-medium text-ink-2">
+              <h4 className="mb-1.5 text-[14.5px] font-medium text-ink-2">
                 Rejected records{run.records_rejected > run.errors.length ? ` (first ${run.errors.length} of ${num(run.records_rejected)})` : ""}
               </h4>
               <div className="max-h-64 overflow-auto rounded-[10px] border border-line bg-surface">
-                <table className="w-full text-left text-[12.5px]">
+                <table className="w-full text-left text-[14.5px]">
                   <thead>
                     <tr className="border-b border-line bg-surface-2 text-muted">
                       <th scope="col" className="px-3 py-1.5 font-medium">Record</th>
@@ -119,7 +119,7 @@ function RunRow({ run, defaultOpen }: { run: PipelineRun; defaultOpen: boolean }
               </div>
             </div>
           )}
-          <p className="text-[12px] text-muted">
+          <p className="text-[14px] text-muted">
             {run.finished_at ? `Finished ${relative(run.finished_at)}` : "Still running"}
           </p>
         </div>

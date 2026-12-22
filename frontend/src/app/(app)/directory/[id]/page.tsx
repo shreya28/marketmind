@@ -30,7 +30,7 @@ const LocationPicker = dynamic(() => import("@/components/map/location-picker").
 
 function Row({ label, value, href }: { label: string; value: string | null | undefined; href?: string }) {
   return (
-    <div className="grid grid-cols-[140px_1fr] gap-3 py-2.5 text-[13.5px]">
+    <div className="grid grid-cols-[140px_1fr] gap-3 py-2.5 text-[15.5px]">
       <dt className="text-muted">{label}</dt>
       <dd className="min-w-0 break-words text-ink">
         {value ? (href ? <a href={href} target="_blank" rel="noreferrer noopener" className="text-primary hover:underline">{value}</a> : value) : <span className="text-muted italic">Not recorded</span>}
@@ -93,7 +93,7 @@ export default function BusinessDetailPage() {
 
   return (
     <>
-      <Link href="/directory" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"><ArrowLeft className="size-4" />Business directory</Link>
+      <Link href="/directory" className="mb-4 inline-flex items-center gap-1.5 text-[15px] text-muted hover:text-ink"><ArrowLeft className="size-4" />Business directory</Link>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className={`font-display text-[32px] leading-tight text-ink ${b.name.startsWith("Unnamed ") ? "italic text-ink-2" : ""}`}>{b.name}</h1>
@@ -143,7 +143,7 @@ export default function BusinessDetailPage() {
           </Card>
           <Card>
             <CardHeader title="Where this record came from" />
-            <CardBody className="space-y-3 text-[13.5px]">
+            <CardBody className="space-y-3 text-[15.5px]">
               <div className="flex flex-wrap items-center gap-2">
                 <EvidenceBadge type={b.source?.source_type === "open_data" || osm ? "open_data" : b.source ? "secondary" : "unverified"} />
                 <span className="text-ink">{b.source ? `${b.source.organisation}: ${b.source.title}` : "Analyst entry, no published source"}</span>
@@ -187,14 +187,14 @@ export default function BusinessDetailPage() {
               {nearby.isLoading && <li className="p-4"><Skeleton className="h-24" /></li>}
               {nearby.data?.results.filter((n) => n.id !== b.id).slice(0, 25).map((n) => (
                 <li key={n.id}>
-                  <Link href={`/directory/${n.id}`} className="flex items-center gap-3 px-5 py-2 text-[13px] hover:bg-surface-2">
+                  <Link href={`/directory/${n.id}`} className="flex items-center gap-3 px-5 py-2 text-[15px] hover:bg-surface-2">
                     <span className="min-w-0 flex-1 truncate text-ink">{n.name}</span>
                     <span className="text-muted">{n.category_label ?? n.category}</span>
                     <span className="tabular w-14 text-right text-muted">{metres(n.distance_m)}</span>
                   </Link>
                 </li>
               ))}
-              {nearby.data && nearby.data.results.length <= 1 && <li className="px-5 py-4 text-[13px] text-muted">No other mapped businesses within 750 m.</li>}
+              {nearby.data && nearby.data.results.length <= 1 && <li className="px-5 py-4 text-[15px] text-muted">No other mapped businesses within 750 m.</li>}
             </ul>
           </Card>
         </div>

@@ -18,7 +18,7 @@ function AiStatusLine() {
   const q = useQuery({ queryKey: ["ai-status"], queryFn: () => api.get<AIStatus>("/ai/status"), staleTime: 60_000 });
   if (q.isLoading) return <Skeleton className="h-5 w-80" />;
   if (q.isError || !q.data) {
-    return <span className="text-[12.5px] text-muted">AI status unavailable. Answers fall back to quoted passages if no model responds.</span>;
+    return <span className="text-[14.5px] text-muted">AI status unavailable. Answers fall back to quoted passages if no model responds.</span>;
   }
   const s = q.data;
   return (

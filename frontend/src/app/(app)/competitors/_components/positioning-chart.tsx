@@ -13,7 +13,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Point
   const p = payload[0].payload;
   const level = PRICE_LEVELS.find((x) => x.value === p.price);
   return (
-    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 text-[12.5px] shadow-md">
+    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 text-[14.5px] shadow-md">
       <p className="mb-1 font-medium text-ink">{p.name}</p>
       <p className="text-ink-2">Price level: {level?.symbol} {level?.label}{p.verified ? " (verified)" : " (estimate)"}</p>
       <p className="tabular text-ink-2">Range: {p.range} of 10</p>
@@ -50,7 +50,7 @@ export function PositioningChart({ rows }: { rows: CompetitorRow[] }) {
           <Scatter name="Estimated price" data={estimated} fill={pal.surface} stroke={pal.series[3]} strokeWidth={2} />
         </ScatterChart>
       </ResponsiveContainer>
-      <div className="mt-1 flex flex-wrap gap-4 text-[12px] text-muted">
+      <div className="mt-1 flex flex-wrap gap-4 text-[14px] text-muted">
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-primary" />Verified price</span>
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full border-2 border-ochre" />Estimated price</span>
         <span className="tabular ml-auto">{points.length} of {rows.length} competitors plotted</span>

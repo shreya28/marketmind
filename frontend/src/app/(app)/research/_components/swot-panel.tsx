@@ -31,7 +31,7 @@ export function SwotPanel({ evidenceTypes }: { evidenceTypes: EvidenceType[] }) 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-[13.5px] leading-6 text-muted">
+        <p className="max-w-2xl text-[15.5px] leading-6 text-muted">
           Strengths, weaknesses, opportunities and threats, each point labelled with the evidence behind it.
         </p>
         {canEdit && <Button onClick={() => setOpen("new")}><Plus />New SWOT analysis</Button>}
@@ -58,19 +58,19 @@ export function SwotPanel({ evidenceTypes }: { evidenceTypes: EvidenceType[] }) 
               <button key={s.id} type="button" onClick={() => setOpen(s)}
                 className="cursor-pointer rounded-[14px] border border-line bg-surface p-4 text-left shadow-sm transition-colors hover:border-line-strong hover:bg-surface-2">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="line-clamp-2 text-[14.5px] font-semibold text-ink">{s.title}</h3>
+                  <h3 className="line-clamp-2 text-[16px] font-semibold text-ink">{s.title}</h3>
                   <Badge tone={origin.tone}>{origin.label}</Badge>
                 </div>
-                <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted">{s.subject}</p>
+                <p className="mt-1 line-clamp-2 text-[15px] leading-5 text-muted">{s.subject}</p>
                 <dl className="mt-3 grid grid-cols-4 gap-2 border-t border-line pt-3">
                   {QUADRANTS.map((qd) => (
                     <div key={qd.key}>
-                      <dt className="text-[11.5px] text-muted">{qd.title}</dt>
-                      <dd className="tabular text-[15px] font-medium text-ink">{s[qd.key].length}</dd>
+                      <dt className="text-[13.5px] text-muted">{qd.title}</dt>
+                      <dd className="tabular text-[17px] font-medium text-ink">{s[qd.key].length}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-2 text-[12px] text-muted">Updated {relative(s.updated_at)}</p>
+                <p className="mt-2 text-[14px] text-muted">Updated {relative(s.updated_at)}</p>
               </button>
             );
           })}

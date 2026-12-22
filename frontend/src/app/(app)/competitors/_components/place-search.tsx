@@ -46,7 +46,7 @@ export function PlaceSearch({
       <div className={cn("flex h-9 items-center gap-2 rounded-[10px] border border-line-strong bg-surface pr-1 pl-3 text-sm", className)}>
         <MapPin className="size-4 shrink-0 text-primary" />
         <span className="min-w-0 flex-1 truncate text-ink">{value.name}</span>
-        <span className="text-[12px] text-muted">{titleCase(value.place_type)}</span>
+        <span className="text-[14px] text-muted">{titleCase(value.place_type)}</span>
         <Button variant="ghost" size="icon-sm" aria-label={`Clear ${value.name}`} onClick={() => onChange(null)}><X /></Button>
       </div>
     );
@@ -82,19 +82,19 @@ export function PlaceSearch({
         <ul id={listId} role="listbox"
           className="absolute top-full right-0 left-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-[10px] border border-line bg-surface py-1 shadow-md">
           {q.isFetching && !results.length ? (
-            <li className="flex items-center gap-2 px-3 py-2 text-[13px] text-muted"><Spinner />Searching</li>
+            <li className="flex items-center gap-2 px-3 py-2 text-[15px] text-muted"><Spinner />Searching</li>
           ) : q.isError ? (
-            <li className="px-3 py-2 text-[13px] text-danger">Search failed. Try again.</li>
+            <li className="px-3 py-2 text-[15px] text-danger">Search failed. Try again.</li>
           ) : results.length === 0 ? (
-            <li className="px-3 py-2 text-[13px] text-muted">No places match “{debounced}”.</li>
+            <li className="px-3 py-2 text-[15px] text-muted">No places match “{debounced}”.</li>
           ) : (
             results.map((p, i) => (
               <li key={`${p.name}-${p.latitude}-${p.longitude}`} role="option" aria-selected={i === active}>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(p)}
-                  className={cn("flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[13.5px]", i === active ? "bg-sunken" : "hover:bg-surface-2")}>
+                  className={cn("flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[15.5px]", i === active ? "bg-sunken" : "hover:bg-surface-2")}>
                   <MapPin className="size-3.5 text-muted" />
                   <span className="flex-1 text-ink">{p.name}</span>
-                  <span className="text-[12px] text-muted">{titleCase(p.place_type)}</span>
+                  <span className="text-[14px] text-muted">{titleCase(p.place_type)}</span>
                 </button>
               </li>
             ))

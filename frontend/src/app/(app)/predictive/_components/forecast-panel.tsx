@@ -94,7 +94,7 @@ export function ForecastPanel() {
                   ref={inputRef}
                   type="file"
                   accept=".csv,text/csv"
-                  className="h-auto py-1.5 file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-[13px] file:font-medium file:text-primary"
+                  className="h-auto py-1.5 file:mr-3 file:rounded-[8px] file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-[15px] file:font-medium file:text-primary"
                   onChange={(e) => { setFile(e.target.files?.[0] ?? null); run.reset(); }}
                 />
               </Field>
@@ -102,7 +102,7 @@ export function ForecastPanel() {
                 <Input type="number" min={1} max={24} value={horizon} onChange={(e) => setHorizon(e.target.value)} className="w-32" />
               </Field>
               <Details summary="Column names (optional)">
-                <p className="mb-3 text-[12.5px] leading-5 text-muted">
+                <p className="mb-3 text-[14.5px] leading-5 text-muted">
                   By default the first column is read as the date and the second as the value. Name them here if your file is laid out differently.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -128,11 +128,11 @@ export function ForecastPanel() {
               </div>
             </div>
             <div>
-              <p className="mb-1.5 text-[13px] font-medium text-ink-2">Expected format</p>
-              <pre className="relative overflow-x-auto rounded-[10px] border border-line bg-sunken px-3.5 py-3 font-mono text-[12.5px] leading-6 text-ink-2">
+              <p className="mb-1.5 text-[15px] font-medium text-ink-2">Expected format</p>
+              <pre className="relative overflow-x-auto rounded-[10px] border border-line bg-sunken px-3.5 py-3 font-mono text-[14.5px] leading-6 text-ink-2">
                 <code>{TEMPLATE}</code>
               </pre>
-              <p className="mt-1.5 text-[12px] leading-5 text-muted">
+              <p className="mt-1.5 text-[14px] leading-5 text-muted">
                 Replace each placeholder with your figure. Dates in ISO form (YYYY-MM-DD) parse most reliably. Blank
                 values are filled by interpolation and reported.
               </p>
@@ -182,7 +182,7 @@ export function ForecastPanel() {
             />
             <CardBody>
               <ForecastChart data={data} height={300} />
-              <p className="mt-2 text-[12px] leading-5 text-muted">
+              <p className="mt-2 text-[14px] leading-5 text-muted">
                 Forecast values are estimates from {r.algorithm}, fitted to your upload. They are not observations.
               </p>
             </CardBody>
@@ -192,10 +192,10 @@ export function ForecastPanel() {
             <Card>
               <CardHeader title="Forecast values" description="Estimate with lower and upper bounds for each period" />
               <div className="relative overflow-x-auto border-t border-line">
-                <table className="w-full text-[13.5px]">
+                <table className="w-full text-[15.5px]">
                   <caption className="sr-only">Forecast values with interval bounds</caption>
                   <thead>
-                    <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
+                    <tr className="border-b border-line bg-surface-2 text-left text-[14px] text-muted">
                       <th scope="col" className="px-4 py-2 font-medium">Period</th>
                       <th scope="col" className="px-4 py-2 text-right font-medium">Estimate</th>
                       <th scope="col" className="px-4 py-2 text-right font-medium">Lower</th>
@@ -217,7 +217,7 @@ export function ForecastPanel() {
             </Card>
             <Card>
               <CardHeader title="Method and limitations" />
-              <CardBody className="space-y-3 text-[13px] leading-5">
+              <CardBody className="space-y-3 text-[15px] leading-5">
                 <dl className="space-y-1.5">
                   <div><dt className="inline text-muted">Method: </dt><dd className="inline text-ink-2">{r.algorithm}</dd></div>
                   <div><dt className="inline text-muted">Data: </dt><dd className="inline text-ink-2">{r.dataset}, uploaded by you. Not checked against any other source.</dd></div>

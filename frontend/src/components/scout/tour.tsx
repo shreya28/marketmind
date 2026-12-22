@@ -114,20 +114,20 @@ export function TourOverlay({
         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 }}
       >
         <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="truncate text-[11.5px] text-muted" data-testid="scout-tour-progress">
+          <p className="truncate text-[13.5px] text-muted" data-testid="scout-tour-progress">
             {pr.pages > 1 ? `${pageTitle} · page ${pr.page} of ${pr.pages} · ` : ""}{pr.step} of {pr.steps}
           </p>
           <button type="button" aria-label="Close the tour" onClick={onClose} className="rounded p-0.5 text-muted hover:text-ink"><X className="size-4" /></button>
         </div>
         <h3 className="font-display text-[16px] leading-6">{step.panel ? step.title : `Welcome to ${step.title}`}</h3>
-        <p className="mt-0.5 flex-1 text-[13.5px] leading-5 text-ink-2">{step.text}</p>
-        {step.panel && !shown && !searching && <p className="mt-1 text-[12px] text-muted">That panel isn&apos;t showing right now (it may need data first). Next moves on.</p>}
+        <p className="mt-0.5 flex-1 text-[15.5px] leading-5 text-ink-2">{step.text}</p>
+        {step.panel && !shown && !searching && <p className="mt-1 text-[14px] text-muted">That panel isn&apos;t showing right now (it may need data first). Next moves on.</p>}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <button type="button" onClick={onExplain} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-primary hover:underline">
+          <button type="button" onClick={onExplain} className="inline-flex items-center gap-1 text-[14.5px] font-medium text-primary hover:underline">
             <Sparkles className="size-3.5" />Explain more
           </button>
           {pr.pages > 1 && !lastPage && (
-            <button type="button" onClick={onSkipPage} className="text-[12.5px] text-muted hover:text-ink hover:underline">Skip this page</button>
+            <button type="button" onClick={onSkipPage} className="text-[14.5px] text-muted hover:text-ink hover:underline">Skip this page</button>
           )}
         </div>
         <div className="mt-2.5 flex items-center gap-2">

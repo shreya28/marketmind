@@ -12,7 +12,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Row }
   if (!active || !payload?.length) return null;
   const r = payload[0].payload;
   return (
-    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 text-[12.5px] shadow-md">
+    <div className="rounded-[10px] border border-line bg-surface px-3 py-2 text-[14.5px] shadow-md">
       <p className="mb-1 font-medium text-ink">{r.label}</p>
       <p className="tabular text-ink-2">{r.step_pct}% lower: {inr(r.profit_at_minus)} a month</p>
       <p className="tabular text-ink-2">{r.step_pct}% higher: {inr(r.profit_at_plus)} a month</p>

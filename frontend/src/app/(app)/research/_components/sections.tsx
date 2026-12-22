@@ -59,17 +59,17 @@ function SectionRow({
   return (
     <li className={cn("px-5 py-4", editing && "bg-surface-2")}>
       <div className="flex items-start gap-3">
-        <span className="tabular mt-0.5 w-6 shrink-0 text-[12.5px] text-muted">{index}.</span>
+        <span className="tabular mt-0.5 w-6 shrink-0 text-[14.5px] text-muted">{index}.</span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+            <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
             {hasContent ? (
               <>
                 <CheckCircle2 className="size-3.5 text-success" aria-label="Written" />
                 <EvidenceBadge type={current.evidence_type} />
               </>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[12px] text-muted"><CircleDashed className="size-3.5" />Not written yet</span>
+              <span className="inline-flex items-center gap-1 text-[14px] text-muted"><CircleDashed className="size-3.5" />Not written yet</span>
             )}
             {canEdit && !editing && (
               <Button variant="ghost" size="sm" className="ml-auto" onClick={onEdit} aria-label={`Edit ${title}`}>
@@ -80,7 +80,7 @@ function SectionRow({
           {editing ? (
             <SectionEditor key={sectionKey} sectionKey={sectionKey} title={title} project={project} evidenceTypes={evidenceTypes} onDone={onDone} />
           ) : hasContent ? (
-            <p className="mt-1.5 whitespace-pre-line text-[13.5px] leading-6 text-ink-2">{current.content}</p>
+            <p className="mt-1.5 whitespace-pre-line text-[15.5px] leading-6 text-ink-2">{current.content}</p>
           ) : null}
         </div>
       </div>

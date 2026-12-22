@@ -117,3 +117,8 @@ done (IST).
   some Scout action confirmations take 4 to 7 s, which exceeded a 5 s end-to-end wait; the tour checks now allow
   15 s.
 - **Vitest** workers timed out on start under the same load (`forks` pool); the suite runs with `--pool=threads`.
+- **Readability.** After feedback that the text was too small and too light, every text size below 16 px was
+  raised by about 2 px (68 files) and the secondary text colours darkened in both themes. Scout's chat panel grew
+  to 440 × 760 px with 16 px answers; its suggestions now sit in one sideways-scrolling row (they had filled most of
+  the panel) and no longer repeat a fixed button. The larger tab labels pushed one tab row past a 360 px screen;
+  tab rows now scroll on narrow screens.
