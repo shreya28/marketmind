@@ -78,15 +78,15 @@ export function RankedBars({
 }
 
 export function ColumnChart({
-  data, xKey, series, format = (v) => num(v), height = 240, stacked,
-}: { data: Row[]; xKey: string; series: { key: string; name: string; color?: string }[]; format?: (v: number) => string; height?: number; stacked?: boolean }) {
+  data, xKey, series, format = (v) => num(v), height = 240, stacked, integers,
+}: { data: Row[]; xKey: string; series: { key: string; name: string; color?: string }[]; format?: (v: number) => string; height?: number; stacked?: boolean; /** Counts: whole-number axis ticks only. */ integers?: boolean }) {
   const p = usePalette();
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={p.grid} />
         <XAxis dataKey={xKey} tickLine={false} axisLine={{ stroke: p.line }} tick={axisTick(p)} />
-        <YAxis tickLine={false} axisLine={false} tick={axisTick(p)} tickFormatter={(v) => format(v)} width={64} />
+        <YAxis tickLine={false} axisLine={false} tick={axisTick(p)} tickFormatter={(v) => format(v)} width={64} allowDecimals={!integers} />
         <Tooltip cursor={{ fill: p.grid, opacity: 0.5 }} content={<TooltipBox format={format} />} />
         {series.length > 1 && <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: p.muted }} />}
         {series.map((s, i) => (

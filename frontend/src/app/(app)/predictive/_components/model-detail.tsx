@@ -73,7 +73,7 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
           <SectionTitle info="Cells were split 80/20 before any model selection. The test cells were scored once, after the model was chosen, so these figures estimate performance on unseen data.">
             <span>Held-out test set{nTest !== null && <span className="font-normal text-muted">, {num(nTest)} cells never seen in training</span>}</span>
           </SectionTitle>
-          <div className="overflow-x-auto rounded-[10px] border border-line">
+          <div className="relative overflow-x-auto rounded-[10px] border border-line">
             <table className="w-full text-[13.5px]">
               <caption className="sr-only">Test-set metrics compared with a mean baseline</caption>
               <thead>
@@ -124,7 +124,7 @@ export function ModelDetail({ model: m }: { model: MLModel }) {
           <SectionTitle info="Five-fold cross-validation on the training split only. It was used to choose between the candidate algorithms, so it is not an independent test.">
             Cross-validation{nTrain !== null && <span className="font-normal text-muted">, training split of {num(nTrain)} cells</span>}
           </SectionTitle>
-          <div className="overflow-x-auto rounded-[10px] border border-line">
+          <div className="relative overflow-x-auto rounded-[10px] border border-line">
             <table className="w-full text-[13.5px]">
               <caption className="sr-only">Candidate algorithms compared by cross-validated RMSE</caption>
               <thead>

@@ -178,7 +178,7 @@ export function HealthTab() {
 
       {d && (d.unused_indexes.length > 0 || d.tables.length > 0) && (
         <Details summary="Table and index statistics">
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left text-[12.5px]">
               <thead>
                 <tr className="border-b border-line text-muted">

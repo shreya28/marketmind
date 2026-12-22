@@ -75,3 +75,8 @@ done (IST).
   "Map options" on phones.
 - **Containers verified.** Both images build; the stack starts with a healthy API, a working web app and a working
   proxy between them.
+- **Narrow-screen overflow.** Viewed in a ~420 px pane, five pages (competitors, feasibility, pipelines, admin,
+  assistant) scrolled sideways; phone emulation had hidden this because the browser widened the layout to fit.
+  Cards may now shrink in grids, table scroll containers clip their own content, and the assistant's status badges
+  wrap. A new end-to-end check fails if any main page scrolls sideways at 360 px. The agent activity chart now shows
+  whole-number counts on its axis.

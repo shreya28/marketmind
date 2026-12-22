@@ -67,7 +67,7 @@ export function AuditPanel() {
       )}
 
       {d && d.items.length > 0 && (
-        <div className={cn("overflow-x-auto border-t border-line", q.isPlaceholderData && "opacity-60")}>
+        <div className={cn("relative overflow-x-auto border-t border-line", q.isPlaceholderData && "opacity-60")}>
           <table className="w-full text-left text-[13px]">
             <caption className="sr-only">Audit log</caption>
             <thead>

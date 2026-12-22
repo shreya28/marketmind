@@ -23,8 +23,8 @@ function AiStatusLine() {
   const s = q.data;
   return (
     <>
-      <Badge tone="outline"><Cpu />Answers: {chatBackendLabel(s.chat_backend)}</Badge>
-      <Badge tone="outline"><Database />Search: {embeddingLabel(s.embedding_backend)}</Badge>
+      <Badge tone="outline" className="max-w-full whitespace-normal"><Cpu />Answers: {chatBackendLabel(s.chat_backend)}</Badge>
+      <Badge tone="outline" className="max-w-full whitespace-normal"><Database />Search: {embeddingLabel(s.embedding_backend)}</Badge>
       <InfoTip label="About the AI backends">{s.fallback}</InfoTip>
     </>
   );

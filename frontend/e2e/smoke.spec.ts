@@ -105,3 +105,21 @@ test("agent runs can be linked by id", async ({ page }) => {
   await expect(page).toHaveURL(url);
   await expect(page.getByText("Steps", { exact: true })).toBeVisible();
 });
+
+test.describe("narrow screens", () => {
+  // Without mobile emulation the layout viewport cannot quietly widen to fit, so overflow shows up.
+  test.use({ viewport: { width: 360, height: 800 }, isMobile: false, hasTouch: false });
+
+  test("no page scrolls sideways at 360 px", async ({ page }) => {
+    const paths = ["/", "/directory", "/geo", "/competitors", "/feasibility", "/predictive", "/pipelines", "/admin", "/assistant"];
+    const wide: string[] = [];
+    for (const path of paths) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(1000);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (extra > 0) wide.push(`${path} +${extra}px`);
+    }
+    expect(wide).toEqual([]);
+  });
+});

@@ -20,7 +20,7 @@ flowchart LR
 | M4 AI and ML | Document ingestion and hybrid retrieval with citations, 12-agent LangGraph workflow, activity model with baseline and registry, Holt-Winters forecast |
 | M5 Operations and reports | Pipeline runner with retries and logs, CSV import, data-quality scan, DB health with approval queue, PDF/Excel/CSV reports with versions |
 | M6 Frontend | Authenticated shell, 13 module pages, MapLibre + deck.gl map with contours, heat, 3D hexagons and site analysis, light and dark themes |
-| M7 Delivery | 74 backend tests, 10 frontend unit tests, 16 Playwright checks (desktop and phone), Dockerfiles verified by running the stack, GitHub Actions CI, this documentation |
+| M7 Delivery | 74 backend tests, 10 frontend unit tests, 18 Playwright checks (desktop and phone), Dockerfiles verified by running the stack, GitHub Actions CI, this documentation |
 
 ## Next, in priority order
 

@@ -3,7 +3,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[14px] border border-line bg-surface shadow-sm", className)} {...props} />;
+  // min-w-0: a card in a grid or flex row may shrink below its content width instead of widening the page.
+  return <div className={cn("min-w-0 rounded-[14px] border border-line bg-surface shadow-sm", className)} {...props} />;
 }
 
 export function CardHeader({

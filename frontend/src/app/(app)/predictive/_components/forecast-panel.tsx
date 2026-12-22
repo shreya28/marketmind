@@ -129,7 +129,7 @@ export function ForecastPanel() {
             </div>
             <div>
               <p className="mb-1.5 text-[13px] font-medium text-ink-2">Expected format</p>
-              <pre className="overflow-x-auto rounded-[10px] border border-line bg-sunken px-3.5 py-3 font-mono text-[12.5px] leading-6 text-ink-2">
+              <pre className="relative overflow-x-auto rounded-[10px] border border-line bg-sunken px-3.5 py-3 font-mono text-[12.5px] leading-6 text-ink-2">
                 <code>{TEMPLATE}</code>
               </pre>
               <p className="mt-1.5 text-[12px] leading-5 text-muted">
@@ -191,7 +191,7 @@ export function ForecastPanel() {
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader title="Forecast values" description="Estimate with lower and upper bounds for each period" />
-              <div className="overflow-x-auto border-t border-line">
+              <div className="relative overflow-x-auto border-t border-line">
                 <table className="w-full text-[13.5px]">
                   <caption className="sr-only">Forecast values with interval bounds</caption>
                   <thead>

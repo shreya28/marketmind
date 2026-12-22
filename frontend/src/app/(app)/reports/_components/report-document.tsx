@@ -201,7 +201,7 @@ function DocSection({ section: s, canEdit, onSave }: { section: ReportSection; c
             {t.title}
             <Tooltip content={LOCK_NOTE}><span className="text-muted" aria-label="Locked: calculated table"><Lock className="size-3.5" /></span></Tooltip>
           </figcaption>
-          <div className="overflow-x-auto rounded-[10px] border border-line">
+          <div className="relative overflow-x-auto rounded-[10px] border border-line">
             <table className="w-full text-left text-[13px]">
               <thead>
                 <tr className="border-b border-line bg-surface-2">

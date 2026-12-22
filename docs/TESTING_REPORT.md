@@ -16,7 +16,7 @@ marked PASS unless the command ran and exited 0. Failures seen along the way are
 | Frontend lint | `npm run lint` | exit 0, no errors or warnings | PASS |
 | Frontend unit tests | `npx vitest run` | 4 files, 10 tests passed | PASS |
 | Production build | `npm run build` | Compiled successfully, all routes generated | PASS |
-| End-to-end | `npx playwright test` (desktop 1440×900 and Pixel 7) | 16 passed: 2 sign-in setups + 7 tests × 2 browsers | PASS |
+| End-to-end | `npx playwright test` (desktop 1440×900 and Pixel 7) | 18 passed: 2 sign-in setups + 8 tests × 2 browsers (includes "no page scrolls sideways at 360 px") | PASS |
 | Container images | `docker compose --profile app build api web` | Both built (web 317 MB, API 1.09 GB) | PASS |
 | Container stack | `docker compose --profile app up -d`, then HTTP checks | API `/api/health` 200 with database true; web `/login` 200; web→API proxy returns 401 when signed out (correct) | PASS |
 | CI on GitHub | Actions run 50949655845 on commit b5ce40c | success (backend and frontend jobs) | PASS |

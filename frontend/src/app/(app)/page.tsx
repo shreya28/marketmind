@@ -191,7 +191,7 @@ export default function OverviewPage() {
           <CardHeader title="Agent activity" description="Runs per day, last 14 days" />
           <CardBody>
             {d ? (
-              <ColumnChart data={d.agent_activity.map((r) => ({ ...r, day: date(r.day).slice(0, 6), failed: r.runs - r.succeeded }))} xKey="day" stacked height={200}
+              <ColumnChart data={d.agent_activity.map((r) => ({ ...r, day: date(r.day).slice(0, 6), failed: r.runs - r.succeeded }))} xKey="day" stacked integers height={200}
                 series={[{ key: "succeeded", name: "Completed" }, { key: "failed", name: "Other" }]} />
             ) : <Skeleton className="h-48" />}
           </CardBody>
