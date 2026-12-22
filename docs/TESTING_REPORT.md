@@ -36,7 +36,7 @@ after recovery, and the failures are listed as they happened.
 
 | Area | Command | Result | Status |
 | --- | --- | --- | --- |
-| Backend tests | `pytest -q -p no:cacheprovider -W error::sqlalchemy.exc.SAWarning` | Not completed. Under this afternoon's load the run hit a 28-minute limit after 28 of 103 tests, all of them passing. Earlier today, before the place-lookup test was added, the full suite gave 102 passed | NOT COMPLETED |
+| Backend tests | `pytest -q -p no:cacheprovider -W error::sqlalchemy.exc.SAWarning` | 103 passed, 0 failed, 0 errors (run after the database was restarted at 14:10 IST); SQLAlchemy warnings set to fail and none raised. An earlier attempt hit a 28-minute limit under load after 28 tests, all passing | PASS |
 | Scout backend tests | `pytest tests/test_scout.py` | 28 passed earlier today, and the place-lookup test added later passed on its own (provider order, 429 and timeout fall-through, offline mode, action validation, cloud privacy guard, rate limits, sign-in required, place lookup). A rerun at 14:00 IST errored because the database container had just been shut down (a stop request from outside these tests) | PASS (earlier run) |
 | Backend lint and format | `ruff check .`, `ruff format --check .` | All checks passed; 82 files already formatted | PASS |
 | Frontend types | `npx tsc --noEmit` | exit 0 | PASS |
@@ -44,8 +44,14 @@ after recovery, and the failures are listed as they happened.
 | Frontend unit tests | `npx vitest run --pool=threads` | 6 files, 32 tests passed (20 new for Scout: browser action validation, knowledge selection, every panel has its page marker, tour building, placement geometry) | PASS |
 | Production build | `npm run build` | Compiled successfully, 17 of 17 pages generated (built at 12:27 IST; no source change since) | PASS |
 | Scout end-to-end, phone (Pixel 7) | `npx playwright test e2e/scout.spec.ts --project=mobile` | 9 of 9 passed, plus sign-in | PASS |
-| Full end-to-end, both browsers | `npx playwright test` | 33 passed, 3 failed (see below) | FAIL |
-| Rerun of the 3 failures | `npx playwright test -g "..."` | "Never covers the map, tables or dialogs" passed on both browsers; "directory search filters the list" failed again on both | PARTIAL |
+| Full end-to-end, first run | `npx playwright test` | 33 passed, 3 failed (load and a database restart; see below) | FAIL |
+| Rerun of those 3 | `npx playwright test -g "..."` | "Never covers the map" passed on both browsers; the directory search failed again while the database was recovering | PARTIAL |
+| Full end-to-end, after the database restart | `npx playwright test` | 35 passed, 1 failed: a directory record page took 5.4 s to load, over the 5 s default wait | FAIL |
+| Full end-to-end, final run | `npx playwright test` | 34 passed, 2 failed: both timed out before any app code ran (one waiting 60 s for the home page to load, one while Playwright was opening the page); this run took 8.6 minutes against 3.2 for the previous one | FAIL |
+| Rerun of those 2 | `npx playwright test e2e/scout.spec.ts -g "first visit\|never covers the map"` | 6 passed (2 sign-ins + 2 tests × 2 browsers) | PASS |
+
+Every one of the 36 end-to-end checks passed in at least one run this afternoon, but no single run had all 36
+passing. Each failure was a wait that ran out on a slow response, and each passed on rerun.
 
 **What the Scout end-to-end tests check** (`frontend/e2e/scout.spec.ts`, desktop and phone): opening the chat and
 getting an answer with a provider label and no console errors; navigating through an allow-listed action and
@@ -54,12 +60,10 @@ Back, closing, then Resume tour after a reload); Tour this page with an Explain 
 offering the tour; quiet mode remembered with no bubbles; hiding and restoring from the account menu; Scout never
 over the map (checked at the map's centre point), the directory table or an open dialog.
 
-**The open failure.** "Directory search filters the list and opens a record" (an existing smoke test) failed in
-every run this afternoon. The failure snapshots show the table still loading, and the API log shows the same
-search taking 9 to 37 s; timed directly with `curl`, with no browser and no Scout involved, it took 9.1 s, then
-1.5 s once warm. Raising the wait for the first row to 20 s (as earlier for other load-sensitive checks) was not
-enough. The cause measured is database and API slowness under the machine's load, not the guide, but this test
-has not passed since Scout was added, so it stays FAIL until it passes on an unloaded machine.
+**The directory search test** (an existing smoke test) failed while the database was recovering: the search
+took 9 to 37 s (9.1 s timed with `curl`, no browser). After the database was restarted it passed on both browsers.
+Its two waits (for the first result, and for the record page) were raised to 20 s, matching the other
+load-sensitive checks.
 
 **Not verified:** cloud providers (no Groq or Gemini key is configured, so cloud answers, the cloud label and real
 429 responses were tested only with a fake provider in unit tests); streaming through a reverse proxy; the

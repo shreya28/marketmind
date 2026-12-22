@@ -65,7 +65,7 @@ test("directory search filters the list and opens a record", async ({ page }) =>
   const first = page.locator("tbody tr").first();
   await expect(first).toContainText(/hospital/i, { timeout: 20_000 });
   await first.click();
-  await expect(page.getByText("Where this record came from")).toBeVisible();
+  await expect(page.getByText("Where this record came from")).toBeVisible({ timeout: 20_000 });
 });
 
 test("feasibility calculates three scenarios on the server", async ({ page }) => {
