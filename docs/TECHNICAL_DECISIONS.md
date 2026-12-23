@@ -53,8 +53,8 @@ beat, permutation importance on the test split, and a refusal (`422 insufficient
 observations. Rejected: deep learning (no data volume to justify it).
 
 ## TD-12 OpenStreetMap as the business source, snapshot committed
-Free, licensed (ODbL), and attributable. The snapshot in `backend/data/osm/tenkasi.json` makes the demo reproducible
-without network access; the live Overpass fetch is optional and retried with backoff.
+Free, licensed (ODbL), and attributable. The compressed snapshots in `backend/data/osm/` (one per district) make the data
+reproducible without network access; the live Overpass fetch is optional and retried with backoff.
 
 ## TD-13 Next.js App Router, client-rendered module pages
 The pages are authenticated dashboards with heavy client interactivity (maps, charts, polling). Client components with
@@ -76,3 +76,13 @@ Pure Python, no headless browser. Noto fonts are embedded so the ₹ sign render
 ## TD-17 Threads for background work (for now)
 Simplest thing that works for a single-user or small-team install. Documented as the first thing to change before
 scaling out (see ARCHITECTURE.md, Background work).
+
+## TD-18 A state is a region whose districts are its children
+`regions` holds one row for Tamil Nadu and one per district (`kind`, `parent_id`). Businesses and places are filed in a
+district, chosen by which boundary contains the point, never by which download they came in. The SQL function
+`region_scope(id)` returns a district's own id, or a state's id plus its districts', and every query filters through it,
+so the same endpoints serve both levels. Rejected: a separate "state" code path (two versions of every query) and
+storing a state id on each business (two facts that can disagree).
+
+The whole state is drawn from `/geo/points/compact` (position and industry only); names load when a district or record is
+opened. Prediction models are kept per study area, so training one district never replaces another's model.

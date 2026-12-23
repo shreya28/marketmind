@@ -34,6 +34,7 @@ flowchart LR
 4. **Store failing models inactive** (or require an admin to activate them). [CONFIRM: preferred behaviour]
 5. **Content-Security-Policy** and an external security review before any shared deployment.
 6. **Links from reports back to the agent run** that produced them (run deep links `/agents?id=` are done).
-7. **More regions.** The region model supports it; add a region picker and per-region OSM snapshots.
+7. **More regions.** Done for Tamil Nadu (38 districts and a region picker, 2026-12-23). Other states need a boundary
+   file and snapshots built the same way.
 
 Items 1, 2 and 7 change what the product claims, so they need the owner's decision on scope and data licences first.

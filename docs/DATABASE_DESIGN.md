@@ -27,7 +27,7 @@ erDiagram
 | --- | --- | --- |
 | `users` | Accounts | `email` (unique index), Argon2 `password_hash`, `role` (admin/analyst/viewer), `is_active`, `token_version` |
 | `audit_logs` | Who did what | `action`, `entity_type`, `entity_id`, `summary`, `details` JSON, `ip_address`; indexes on action, user, time |
-| `regions` | Study areas | `slug` unique, centre and bounding box |
+| `regions` | Study areas: a state and its districts | `slug` unique, `kind`, `parent_id`, centre, bounding box, simplified `boundary` (GiST index) |
 | `data_sources` | Provenance | organisation, title, URL, `source_type`, licence, publication and access dates, coverage, figures, `verification_status` |
 | `businesses` | Directory | `geog geography(Point,4326)` (GiST), trigram index on `name`, `(industry, category)`, `(region_id, status)`, `external_ref` unique (`osm:node/123`), `dedupe_key`, `verification_status`, `status` active/archived, `is_demo`, `raw_tags` JSON |
 | `places` | Gazetteer of towns and villages (from OSM) | trigram index on `name`, `place_type` |

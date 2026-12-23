@@ -1,7 +1,7 @@
 # MarketMind Intelligence
 
 Location-aware market research, competitor intelligence and feasibility analysis, built entirely on free and
-open-source software and open data. The demonstration study area is **Tenkasi district, Tamil Nadu**.
+open-source software and open data. It covers **all 38 districts of Tamil Nadu**; choose one district or the whole state.
 
 MarketMind maps the businesses in an area, shows where they cluster and where a category is missing, sizes up a
 proposed site, tests whether the numbers work under three scenarios, and writes it up as a sourced report. Every
@@ -17,7 +17,7 @@ written by a language model.
 | Module | What you can do |
 | --- | --- |
 | Overview | Live counts from the database, business mix, clusters by town, pipeline health, agent activity, recent changes, with filters |
-| Business directory | Search, filter, sort and page 568 OpenStreetMap businesses; add, edit, verify, archive and (admins) delete; duplicate warnings |
+| Business directory | Search, filter, sort and page 46,290 OpenStreetMap businesses across Tamil Nadu; add, edit, verify, archive and (admins) delete; duplicate warnings |
 | Geographic intelligence | 2D/3D map (MapLibre + deck.gl) with density contours, heat, 3D hexagons, coverage gaps and DBSCAN clusters; click-to-analyse a site; compare up to four sites |
 | Market research | Projects with 15 structured sections, evidence labels, linked sources with full metadata, market structure, SWOT |
 | Competitor intelligence | Competitors by category and distance, analyst profiles where unknowns stay "Not available", side-by-side comparison, positioning chart |
@@ -94,11 +94,11 @@ cd backend
 python -m venv .venv
 .venv\Scripts\pip install -e ".[dev]"
 .venv\Scripts\alembic upgrade head
-.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8030
+.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8030 --timeout-keep-alive 75
 
-# 4. Load the Tenkasi OpenStreetMap snapshot (no network needed; uses backend/data/osm/tenkasi.json)
+# 4. Load the OpenStreetMap snapshots for all of Tamil Nadu (no network needed; uses backend/data/osm/*.json.gz)
 #    Sign in as an admin and run "OpenStreetMap business import" from Data pipelines, or:
-.venv\Scripts\python -m scripts.fetch_osm tenkasi --snapshot
+.venv\Scripts\python -m scripts.fetch_osm tamil-nadu --snapshot
 
 # 5. Web app
 cd ..\frontend
@@ -123,14 +123,15 @@ $env:E2E_EMAIL="..."; $env:E2E_PASSWORD="..."; npx playwright test
 
 ## Honest limitations
 
-- **Data coverage.** Business records come from OpenStreetMap, which is community-maintained and incomplete in
-  Tenkasi district (568 businesses at the last import, most without addresses or phone numbers). Counts are
-  "businesses recorded here", not a census. 549 records have no town recorded and are shown blank rather than
-  guessed.
+- **Data coverage.** Business records come from OpenStreetMap, which is community-maintained and incomplete (46,290
+  businesses across Tamil Nadu at the last import, most without addresses or phone numbers). Some districts are
+  mapped far more thoroughly than others, so a low count may mean less mapping rather than fewer businesses. Counts
+  are "businesses recorded here", not a census. Missing towns are shown blank rather than guessed.
 - **No population or spending data.** Nothing official has been loaded yet, so the platform does not estimate demand
   per household. Load an official dataset (for example Census of India 2011 tables) through a source record first.
 - **Feasibility outputs** are only as good as the inputs. Defaults are illustrative placeholders and labelled as such.
-- **The study area** is a bounding box around Tenkasi district, not the official district boundary.
+- **District boundaries** come from OpenStreetMap and are simplified. They are good for maps and for deciding which
+  district a business is in, but they are not official or legal boundaries.
 - **Local LLM quality.** `granite4.1:3b` is small. Agent summaries are labelled AI-generated and every number they
   mention comes from a tool result, but the wording should still be reviewed.
 - **Single-process background work.** Agent runs, pipeline runs and training use threads inside the API process. For

@@ -122,3 +122,21 @@ done (IST).
   to 440 × 760 px with 16 px answers; its suggestions now sit in one sideways-scrolling row (they had filled most of
   the panel) and no longer repeat a fixed button. The larger tab labels pushed one tab row past a 360 px screen;
   tab rows now scroll on narrow screens.
+
+## 2026-12-23: all of Tamil Nadu
+
+- **Study areas.** The app covered a rectangle around Tenkasi. It now has Tamil Nadu and its 38 districts, with real
+  boundaries and a searchable area picker in the header. The choice applies to every page and is remembered.
+- **Data.** Boundaries and businesses were fetched from Overpass one district at a time, because a single request for
+  the state was refused as too large for the busy public server. The import went from 568 to 46,290 businesses in
+  Tamil Nadu. The database was backed up first, and no record was deleted.
+- **Filing by boundary.** District extracts overlap at their edges, so after each import every OpenStreetMap record
+  is moved to the district that contains it. Eleven old records turned out to be in Kerala.
+- **Speed.** The dashboard's "businesses near each town" query worked out the study area again for every row. Working
+  it out once cut the query from 1.8 s to 0.15 s for the state. The state map uses a compact list of points.
+- **Tests.** Test setup keeps the fixed list of regions and hashes the test password once, and model-training tests
+  use two threads; before that, each test spent several seconds on setup.
+- **False sign-outs.** One dropped connection between the web app and the API sent people to the sign-in page. Now only
+  a real "not signed in" reply does; anything else is retried, then shown as an error with a Try again button. The API
+  also keeps idle connections open for 75 s, so the web server no longer reuses one that has just closed.
+- **Models by area.** Predictive analytics lists only the chosen area's models, and says so when there are none.

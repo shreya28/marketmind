@@ -27,6 +27,33 @@ marked PASS unless the command ran and exited 0. Failures seen along the way are
 | Security review | none | No external review or penetration test | NOT TESTED |
 | Accessibility audit | none beyond labels used by tests | Keyboard and screen-reader audit not done | NOT TESTED |
 
+## All of Tamil Nadu (2026-12-23)
+
+Run on the same machine with little free memory (about 1 GB of 16) while other projects were running.
+
+| Area | Command | Result | Status |
+| --- | --- | --- | --- |
+| Backend tests | `pytest -q -p no:cacheprovider -W error::sqlalchemy.exc.SAWarning` | 113 passed, 0 failed on the final code (one run) | PASS |
+| Database upgrade | `alembic upgrade head`, down and up again on the test database, `alembic check` | Applied; no difference between models and database | PASS |
+| Data load | `python -m scripts.fetch_osm tamil-nadu --snapshot` | 46,579 processed, 45,733 added, 280 rejected, 58 moved to the right district; no duplicate OSM ids; the 568 earlier records all kept | PASS |
+| Frontend types, lint, build | `npx tsc --noEmit`, `npx eslint src e2e`, `npm run build` | No errors | PASS |
+| Frontend unit tests | `npx vitest run --pool=threads` | 7 files, 36 tests passed | PASS |
+| Full end-to-end, desktop and phone | `npx playwright test` | 34 passed, 6 failed, all six in the first minute while the machine was out of memory (below) | FAIL |
+| Rerun of those 6, one at a time | `npx playwright test --workers=1 -g "..."` | 6 of 6 passed | PASS |
+
+**The six failures.** They were three tests on each device: a wrong password, a dropped connection, and Scout answering
+a question. Scout's local model needs about 2 GB. With two answers being written at once and too little memory free,
+the computer swapped to disk and every request, however small, took up to 55 s. They failed again when rerun two at a
+time, and passed one at a time. A full run with no failures has not been achieved on this version.
+
+**Found and fixed while testing:** a dropped connection to the API was treated as being signed out; the dashboard took
+up to 21 s for the whole state (now about 2 s when the machine is not overloaded); a large district opened on the
+state's 8 km contour grid; the Predictive analytics page showed Tenkasi's model for every district.
+
+**Not verified:** a live state-wide refresh from Overpass through the app (tests use a stand-in for the busy server;
+the files were fetched by a separate script using the same request); training a model for the whole state; the agents'
+answers for each district with the real language model.
+
 ## Scout, the in-app guide (2026-12-22, afternoon)
 
 Run after Scout was added, on the same machine, while other projects' containers were using most of its CPU and

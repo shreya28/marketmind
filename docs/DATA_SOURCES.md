@@ -5,25 +5,31 @@ here is paid, and nothing needs an API key.
 
 | Source | What | Licence | How it is used | Attribution shown |
 | --- | --- | --- | --- | --- |
-| OpenStreetMap via Overpass API (`overpass-api.de`) | Businesses and amenities (shops, food, health, education, finance, transport, public services, places of worship, fuel) and named places in the Tenkasi study area | ODbL 1.0 | Loaded into `businesses` and `places`; each record keeps its OSM id (`external_ref`) and raw tags, with a link back to osm.org | Record detail page, map footer, reports, README |
-| Snapshot `backend/data/osm/tenkasi.json` | The same Overpass extract, saved so the demo works offline | ODbL 1.0 | Default input of the OSM pipeline | As above |
+| OpenStreetMap via Overpass API (`overpass-api.de`) | Businesses and amenities (shops, food, health, education, finance, transport, public services, places of worship, fuel) and named places in the 38 districts of Tamil Nadu | ODbL 1.0 | Loaded into `businesses` and `places`; each record keeps its OSM id (`external_ref`) and raw tags, with a link back to osm.org | Record detail page, map footer, reports, README |
+| District boundaries `backend/data/regions/tamil_nadu.json` | Outlines and headquarters of the 38 districts, built by `scripts/build_regions.py` and simplified | ODbL 1.0 | Region picker, map outlines, deciding which district a record is in | Map footer |
+| Snapshots `backend/data/osm/<district>.json.gz` | The same Overpass extracts, one compressed file per district (3 MB in all), saved so the app works offline | ODbL 1.0 | Default input of the OSM pipeline | As above |
 | OpenFreeMap (`tiles.openfreemap.org`) | Vector basemap styles (Positron, Dark, Liberty) built on OpenMapTiles | Free public service; data © OpenStreetMap contributors, schema © OpenMapTiles | Map background and 3D building footprints, loaded by the browser | Map attribution control |
 | Noto Sans, Noto Serif (Google) | Fonts embedded in PDF reports (needed for the ₹ sign) | SIL Open Font Licence 1.1 (`backend/app/reports/fonts/OFL.txt`) | ReportLab PDF rendering | Licence file shipped with the fonts |
 | Newsreader, Instrument Sans | Web fonts for the interface, via `next/font` (downloaded at build time, self-hosted) | SIL Open Font Licence 1.1 | UI typography | Not required |
 | User uploads | Documents (PDF, DOCX, TXT, CSV, XLSX) and CSV time series | Owned by the uploader | Stored under `STORAGE_DIR`, chunked and embedded for the assistant | Each answer cites file and page/sheet/row |
 
-## The Tenkasi extract
+## The Tamil Nadu extract
 
-- **Area:** bounding box 8.80–9.40 °N, 77.15–77.62 °E. This is a rectangle around Tenkasi district, **not** the
-  official district boundary, so some records may fall just outside the district and some edges may be missing.
-- **Snapshot time:** OSM base timestamp 2026-12-21 04:14 UTC (recorded inside the file).
-- **Loaded:** 568 businesses and 255 named places after validation and de-duplication.
-- **Coverage:** OSM in this area is incomplete. Most records have no address, phone or opening hours. Of the 568
-  businesses, 549 have no town (`addr:city`) recorded, and the platform leaves that blank rather than filling in the
-  district name.
-- **Live refresh:** `python -m scripts.fetch_osm tenkasi` (without `--snapshot`) queries Overpass with a descriptive
-  User-Agent and backs off on failure. Overpass is a shared free service: run it rarely (the optional scheduler does
-  it weekly), never in a loop.
+- **Area:** all 38 districts of Tamil Nadu, using each district's OpenStreetMap boundary. A record belongs to the
+  district whose boundary contains it. The outlines are simplified (about 150 m) and are not official or legal
+  boundaries; together they cover 130,072 sq km.
+- **Snapshot date:** 23 December 2026 (each file records when it was fetched).
+- **Loaded:** 46,290 businesses and 14,740 named places after validation and removing 280 duplicates or
+  out-of-area records. Chennai has the most (9,349), Ariyalur the fewest (159).
+- **Coverage:** OpenStreetMap is incomplete, and unevenly so. About 96% of the businesses have no phone number, 89%
+  have no address and 6,233 have no name. **A lower count can mean less mapping rather than fewer businesses**, so
+  compare districts with care.
+- **Outside the state:** the first Tenkasi import used a rectangle that reached into Kerala. The 11 businesses from
+  that import that lie outside every district are kept in the database but not counted in any area.
+- **Live refresh:** `python -m scripts.fetch_osm tamil-nadu` (or one district, for example `tenkasi`) queries
+  Overpass one district at a time and pauses between districts; if Overpass is busy, the saved file is used and the
+  run log says so. Overpass is a shared free service: run it rarely (the optional scheduler does it weekly), never
+  in a loop.
 
 ## Category mapping
 

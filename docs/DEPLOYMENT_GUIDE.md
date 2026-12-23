@@ -32,8 +32,8 @@ docker compose ps                 # db healthy, api healthy, web up
 
 - Web: http://127.0.0.1:3030, API docs: http://127.0.0.1:8030/api/docs.
 - The API container runs `alembic upgrade head` before starting, so migrations apply automatically.
-- Load the Tenkasi data once, from the Data pipelines page (admin) or:
-  `docker compose exec api python -m scripts.fetch_osm tenkasi --snapshot`
+- Load the Tamil Nadu data once, from the Data pipelines page (admin) or:
+  `docker compose exec api python -m scripts.fetch_osm tamil-nadu --snapshot`
 - Ollama on the host is reached at `http://host.docker.internal:11434` (`OLLAMA_BASE_URL_DOCKER` to change it).
 - Both images run as non-root users. The web image is the Next.js standalone server (`node server.js`).
 

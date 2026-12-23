@@ -35,7 +35,11 @@ flowchart LR
 | Minimum data | 40 cells, else `422 insufficient_data` |
 | Reproducibility | Fixed seed; tests check that two trainings give the same metrics and a new version number |
 
-**Current result (Tenkasi, trained 2026-12-21 11:16 IST):** version 1, gradient boosting, 237 cells (189 train,
+**One model per study area.** Each district, and the state as a whole, has its own active model; an area with none
+shows no predictions until one is trained for it.
+
+**Current result (Tenkasi, trained 2026-12-21 11:16 IST, on the earlier 568-business extract; not retrained since the
+Tamil Nadu import, and no other area has been trained yet):** version 1, gradient boosting, 237 cells (189 train,
 48 test).
 
 | Metric (48 held-out cells) | Model | Mean baseline |

@@ -92,7 +92,8 @@ Report export: `GET /api/v1/reports/{id}/export/pdf|xlsx|csv`.
 | GET | `/api/v1/businesses` | List Businesses |
 | GET | `/api/v1/businesses/duplicates/check` | Check Duplicates |
 | GET | `/api/v1/businesses/{business_id}` | Get Business |
-| GET | `/api/v1/regions` | Regions |
+| GET | `/api/v1/regions` | Study areas with business counts: the state first, then its districts |
+| GET | `/api/v1/regions/boundaries` | District outlines as GeoJSON |
 | GET | `/api/v1/sources` | Sources |
 | GET | `/api/v1/taxonomy` | Taxonomy |
 | PATCH | `/api/v1/businesses/{business_id}` | Update Business |
@@ -117,6 +118,7 @@ Report export: `GET /api/v1/reports/{id}/export/pdf|xlsx|csv`.
 | GET | `/api/v1/geo/nearby` | Nearby |
 | GET | `/api/v1/geo/places/search` | Search Places |
 | GET | `/api/v1/geo/points` | Points |
+| GET | `/api/v1/geo/points/compact` | Positions and industry only, for drawing the whole state |
 | GET | `/api/v1/geo/regions/{region_id}/buildings-hint` | Buildings Hint |
 | POST | `/api/v1/geo/compare` | Compare Locations |
 | POST | `/api/v1/geo/location-analysis` | Location Analysis |
