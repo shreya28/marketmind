@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -18,14 +18,16 @@ function LoginForm() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const [pending, setPending] = React.useState(false);
+  const [pending, setPending] = React.useState<"password" | "demo" | null>(null);
+  const { data: options } = useQuery({
+    queryKey: ["sign-in-options"], queryFn: () => api.get<{ demo: boolean }>("/auth/options"), staleTime: 60_000,
+  });
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function signIn(kind: "password" | "demo") {
     setError(null);
-    setPending(true);
+    setPending(kind);
     try {
-      const user = await api.post<User>("/auth/login", { email, password });
+      const user = kind === "demo" ? await api.post<User>("/auth/demo") : await api.post<User>("/auth/login", { email, password });
       qc.setQueryData(["me"], user);
       const next = params.get("next");
       router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
@@ -35,15 +37,25 @@ function LoginForm() {
           ? "Too many attempts. Wait a few minutes, then try again."
           : err instanceof ApiError && err.status === 401
             ? "That email and password don’t match an active account."
+            : kind === "demo" && err instanceof ApiError && err.status === 404
+              ? "The demo has been switched off on this server."
             : "Sign-in isn’t available right now. Check that the API is running.",
       );
     } finally {
-      setPending(false);
+      setPending(null);
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void signIn("password");
+      }}
+      className="space-y-4"
+      noValidate
+    >
       {error && <Notice tone="danger">{error}</Notice>}
       <Field label="Email" htmlFor="email">
         <Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
@@ -51,10 +63,24 @@ function LoginForm() {
       <Field label="Password" htmlFor="password">
         <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Button type="submit" size="lg" className="w-full" loading={pending} disabled={!email || !password}>
+      <Button type="submit" size="lg" className="w-full" loading={pending === "password"} disabled={!email || !password || pending !== null}>
         Sign in
       </Button>
     </form>
+    {options?.demo && (
+      <div className="mt-7 border-t border-line pt-6">
+        <Button
+          type="button" variant="secondary" size="lg" className="w-full" data-testid="try-demo"
+          loading={pending === "demo"} disabled={pending !== null} onClick={() => signIn("demo")}
+        >
+          Try the demo
+        </Button>
+        <p className="mt-3 text-[15px] leading-6 text-muted">
+          No account needed. You can explore every map and report, but not change or save anything.
+        </p>
+      </div>
+    )}
+    </>
   );
 }
 

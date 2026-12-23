@@ -2,6 +2,7 @@
 
 import json
 import logging
+import secrets
 from functools import lru_cache
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.security import hash_password
 from app.models.geo import Region
-from app.models.user import User
+from app.models.user import DEMO_EMAIL, User
 from app.pipelines.base import sync_definitions
 
 log = logging.getLogger("app.bootstrap")
@@ -57,7 +58,7 @@ def ensure_regions(db: Session) -> None:
 
 def ensure_admin(db: Session) -> None:
     s = get_settings()
-    if (db.scalar(select(func.count()).select_from(User)) or 0) > 0:
+    if (db.scalar(select(func.count()).select_from(User).where(User.email != DEMO_EMAIL)) or 0) > 0:
         return
     if not (s.bootstrap_admin_email and s.bootstrap_admin_password):
         log.warning("No users exist and BOOTSTRAP_ADMIN_* is not set; nobody can sign in yet.")
@@ -75,10 +76,27 @@ def ensure_admin(db: Session) -> None:
     log.info("bootstrap admin created")
 
 
+def ensure_demo(db: Session) -> None:
+    """The shared view-only account, created only when the demo is switched on. Its password is random and thrown
+    away, so the one way in is POST /auth/demo. An account an administrator has deactivated stays deactivated."""
+    if not get_settings().demo_login_enabled or db.scalar(select(User.id).where(User.email == DEMO_EMAIL)):
+        return
+    db.add(
+        User(
+            email=DEMO_EMAIL,
+            full_name="Demo visitor",
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            role="viewer",
+        )
+    )
+    log.info("demo account created")
+
+
 def run(db: Session) -> None:
     import app.pipelines  # noqa: F401 (register pipelines)
 
     ensure_regions(db)
     sync_definitions(db)
     ensure_admin(db)
+    ensure_demo(db)
     db.commit()

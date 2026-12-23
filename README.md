@@ -109,6 +109,10 @@ npm run dev        # http://127.0.0.1:3030
 On first start the API creates one administrator from `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` in `.env`
 (only if there are no users). Sign in with those, then create named accounts under Administration.
 
+To let people look around without an account, set `DEMO_LOGIN_ENABLED=true` in `.env` and restart the API. The sign-in
+page then shows **Try the demo**, which opens a shared, view-only account. It is off by default: demo visitors can read
+everything saved in the app, so switch it on only where that is acceptable.
+
 Full stack in containers instead: `docker compose --profile app up -d --build`. See
 [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
 

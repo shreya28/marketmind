@@ -79,9 +79,11 @@ Report export: `GET /api/v1/reports/{id}/export/pdf|xlsx|csv`.
 | GET | `/api/v1/admin/audit-logs` | Audit Logs |
 | GET | `/api/v1/admin/users` | List Users |
 | GET | `/api/v1/auth/me` | Me |
+| GET | `/api/v1/auth/options` | What the sign-in page offers (public) |
 | PATCH | `/api/v1/admin/users/{user_id}` | Update User |
 | POST | `/api/v1/admin/users` | Create User |
 | POST | `/api/v1/auth/login` | Login |
+| POST | `/api/v1/auth/demo` | Open the shared view-only demo; 404 unless `DEMO_LOGIN_ENABLED=true` |
 | POST | `/api/v1/auth/logout` | Logout |
 
 ### Business directory

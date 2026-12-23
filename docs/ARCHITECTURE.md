@@ -69,6 +69,7 @@ first-party, `httpOnly` and `SameSite=Lax`, and the browser needs no CORS.
 | Sessions | Signed JWT in `mm_session` cookie (`httpOnly`, `SameSite=Lax`, `Secure` when `COOKIE_SECURE=true`); `token_version` lets logout, role change and deactivation revoke every session |
 | CSRF | Cookie-authenticated writes must send `x-mm-csrf: 1` (a custom header a cross-site form cannot set) |
 | Brute force | Login limited to 10 attempts per 5 minutes per email+IP (in memory) |
+| Demo account | Off by default; always a viewer, random password that nobody knows, cannot be given more rights; a test tries every write route |
 | Authorisation | Roles `viewer` < `analyst` < `admin`, enforced per route by `require_role`; the UI hides actions too |
 | Injection | SQLAlchemy ORM and bound parameters throughout; the one interpolated SQL fragment is a module constant |
 | Uploads | Type allow-list, PDF magic-byte check, size limit (`MAX_UPLOAD_MB`), SHA-256 de-duplication, stored outside the web root |

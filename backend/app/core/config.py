@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: str | None = None
 
+    # One-click "Try the demo" sign-in: a shared, view-only account that needs no password. Off by default, because
+    # everyone who can open the site can then read what is saved in it.
+    demo_login_enabled: bool = False
+
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_chat_model: str = "granite4.1:3b"
     ollama_embed_model: str = "nomic-embed-text:v1.5"
@@ -56,6 +60,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 20
 
     @field_validator(
+        "demo_login_enabled",
         "scout_enabled",
         "scout_provider_order",
         "scout_first_token_timeout_s",

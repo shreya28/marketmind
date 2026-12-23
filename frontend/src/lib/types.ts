@@ -9,7 +9,7 @@ export type EvidenceType =
 export interface Page<T> { items: T[]; total: number; page: number; page_size: number }
 
 export interface User {
-  id: number; email: string; full_name: string; role: Role; is_active: boolean;
+  id: number; email: string; full_name: string; role: Role; is_active: boolean; is_demo: boolean;
   last_login_at: string | null; created_at: string;
 }
 

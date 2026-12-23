@@ -140,3 +140,6 @@ done (IST).
   a real "not signed in" reply does; anything else is retried, then shown as an error with a Try again button. The API
   also keeps idle connections open for 75 s, so the web server no longer reuses one that has just closed.
 - **Models by area.** Predictive analytics lists only the chosen area's models, and says so when there are none.
+- **Demo account.** "Try the demo" on the sign-in page opens a shared account without a password, when
+  `DEMO_LOGIN_ENABLED=true`. It is view only because records are shared between accounts. One visitor signing out does
+  not end the others' sessions.

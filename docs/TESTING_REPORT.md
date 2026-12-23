@@ -27,6 +27,20 @@ marked PASS unless the command ran and exited 0. Failures seen along the way are
 | Security review | none | No external review or penetration test | NOT TESTED |
 | Accessibility audit | none beyond labels used by tests | Keyboard and screen-reader audit not done | NOT TESTED |
 
+## Demo account (2026-12-23, afternoon)
+
+| Area | Command | Result | Status |
+| --- | --- | --- | --- |
+| Backend tests, two halves on separate databases | `pytest -W error::sqlalchemy.exc.SAWarning` | 49 + 72 = 121 passed | PASS |
+| Full end-to-end, desktop and phone | `npx playwright test --workers=1` | 42 passed, 0 failed, one run | PASS |
+| Frontend types, lint, unit tests, build | `tsc`, `eslint`, `vitest`, `npm run build` | No errors; 36 unit tests passed | PASS |
+
+This is the first full end-to-end run with no failures since the Tamil Nadu change. `tests/test_demo.py` tries every
+route that changes data as a demo visitor and expects each to be refused.
+
+**Found and fixed while testing:** statewide counts made the Overview page 15 px too wide on a 360 px phone. The width
+test had missed it because it measured before the figures had loaded; it now waits for them.
+
 ## All of Tamil Nadu (2026-12-23)
 
 Run on the same machine with little free memory (about 1 GB of 16) while other projects were running.
@@ -44,7 +58,7 @@ Run on the same machine with little free memory (about 1 GB of 16) while other p
 **The six failures.** They were three tests on each device: a wrong password, a dropped connection, and Scout answering
 a question. Scout's local model needs about 2 GB. With two answers being written at once and too little memory free,
 the computer swapped to disk and every request, however small, took up to 55 s. They failed again when rerun two at a
-time, and passed one at a time. A full run with no failures has not been achieved on this version.
+time, and passed one at a time. A later version passed in full, one test at a time (see the section above).
 
 **Found and fixed while testing:** a dropped connection to the API was treated as being signed out; the dashboard took
 up to 21 s for the whole state (now about 2 s when the machine is not overloaded); a large district opened on the

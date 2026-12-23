@@ -18,6 +18,7 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["SCOUT_ENABLED"] = "true"
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="mm-test-")
 os.environ["BOOTSTRAP_ADMIN_EMAIL"] = ""
+os.environ["DEMO_LOGIN_ENABLED"] = "false"  # tests that need the demo switch it on
 # Tiny test models train far faster on two threads than on every core of a busy machine.
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
@@ -29,7 +30,7 @@ from sqlalchemy import text  # noqa: E402
 from alembic import command  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.core.db import get_engine, session_factory  # noqa: E402
-from app.core.security import hash_password, login_limiter  # noqa: E402
+from app.core.security import demo_limiter, hash_password, login_limiter  # noqa: E402
 from app.models.geo import Business, Region  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.services import bootstrap  # noqa: E402
@@ -70,6 +71,7 @@ def clean(migrated):
         )
         c.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
     login_limiter.reset()
+    demo_limiter.reset()
     from app.api.v1 import scout as scout_api
 
     scout_api.chat_limiter.reset()

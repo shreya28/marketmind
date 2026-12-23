@@ -78,3 +78,8 @@ dump (downgrades exist but are not tested against real data).
 
 See `.env.example` for the full list with comments. Required: `POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRET`,
 `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`. Everything else has a safe default. Never commit `.env`.
+
+`DEMO_LOGIN_ENABLED` (default `false`) adds a "Try the demo" button to the sign-in page. Records are shared between all
+accounts, so a demo visitor can read every saved project, assessment, document, report and agent run. Before turning
+it on for a public site, use a database that holds only sample data. Turning it off ends every open demo session. An
+administrator can also deactivate the account under Administration.

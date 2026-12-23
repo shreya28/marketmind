@@ -158,16 +158,19 @@ export function EditUserDialog({ user, isSelf, onClose }: { user: User | null; i
         }>
         <form id="edit-user" className="space-y-4" onSubmit={review} noValidate>
           {isSelf && <Notice>You cannot change your own role or deactivate yourself. Ask another administrator.</Notice>}
+          {user.is_demo && <Notice>This is the shared demo account. It is always view only and has no password. You can switch it on or off here.</Notice>}
           <Field label="Role" htmlFor="e-role" hint={ROLE_HELP[role]}>
-            <RoleSelect value={role} onChange={setRole} disabled={isSelf} />
+            <RoleSelect value={role} onChange={setRole} disabled={isSelf || user.is_demo} />
           </Field>
           <label className="flex items-center gap-2.5 text-[15.5px] text-ink-2">
             <Switch checked={active} onCheckedChange={setActive} disabled={isSelf} aria-label="Account active" />
             Account active
           </label>
-          <Field label="Reset password" htmlFor="e-password" error={error} hint={`Optional. ${PASSWORD_HINT}`}>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={200} />
-          </Field>
+          {!user.is_demo && (
+            <Field label="Reset password" htmlFor="e-password" error={error} hint={`Optional. ${PASSWORD_HINT}`}>
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={200} />
+            </Field>
+          )}
         </form>
       </Dialog>
       <ConfirmDialog

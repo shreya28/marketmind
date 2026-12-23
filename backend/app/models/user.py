@@ -6,6 +6,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, TimestampMixin
 
+# The shared account behind "Try the demo". Nobody knows its password; see services/bootstrap.py.
+DEMO_EMAIL = "demo@marketmind.local"
+
 JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 
@@ -21,6 +24,10 @@ class User(TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     token_version: Mapped[int] = mapped_column(Integer, default=1)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def is_demo(self) -> bool:
+        return self.email == DEMO_EMAIL
 
 
 class AuditLog(Base):

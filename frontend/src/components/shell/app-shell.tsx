@@ -78,7 +78,7 @@ function UserMenu() {
           <span className="grid size-8 place-items-center rounded-full bg-ink text-[14px] font-semibold text-bg">{initials}</span>
           <span className="hidden text-left leading-tight md:block">
             <span className="block text-[15px] font-medium text-ink">{me.full_name}</span>
-            <span className="block text-[13.5px] capitalize text-muted">{me.role}</span>
+            <span className="block text-[13.5px] capitalize text-muted">{me.is_demo ? "View only" : me.role}</span>
           </span>
         </button>
       </Dropdown.Trigger>
@@ -86,7 +86,7 @@ function UserMenu() {
         <Dropdown.Content align="end" sideOffset={8} className="z-50 w-60 rounded-[12px] border border-line bg-surface p-1.5 shadow-lg">
           <div className="px-2.5 py-2">
             <p className="text-[15px] font-medium text-ink">{me.full_name}</p>
-            <p className="truncate text-[14px] text-muted">{me.email}</p>
+            <p className="truncate text-[14px] text-muted">{me.is_demo ? "Shared demo, view only" : me.email}</p>
           </div>
           <Dropdown.Separator className="my-1 h-px bg-line" />
           <Dropdown.Item asChild>

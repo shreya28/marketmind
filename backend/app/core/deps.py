@@ -35,6 +35,8 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     user = db.get(User, int(claims["sub"]))
     if not user or not user.is_active or user.token_version != claims.get("tv"):
         raise Unauthorized("Your session is no longer valid. Please sign in again.")
+    if user.is_demo and not s.demo_login_enabled:
+        raise Unauthorized("The demo is switched off. Please sign in.")
     request.state.user = user
     return user
 

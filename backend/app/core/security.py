@@ -70,3 +70,5 @@ class RateLimiter:
 
 
 login_limiter = RateLimiter(max_events=10, window_s=300)
+# Behind the web server every visitor can share one address, so this only has to stop a runaway script.
+demo_limiter = RateLimiter(max_events=60, window_s=300)

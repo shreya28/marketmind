@@ -11,8 +11,8 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.deps import current_user, require_admin
 from app.core.errors import AppError, Conflict, NotFound, Unauthorized
-from app.core.security import create_access_token, hash_password, login_limiter, verify_password
-from app.models.user import AuditLog, User
+from app.core.security import create_access_token, demo_limiter, hash_password, login_limiter, verify_password
+from app.models.user import DEMO_EMAIL, AuditLog, User
 from app.schemas.common import ORM, Page
 from app.services import audit
 
@@ -43,6 +43,7 @@ class UserOut(ORM):
     full_name: str
     role: str
     is_active: bool
+    is_demo: bool = False
     last_login_at: datetime | None
     created_at: datetime
 
@@ -65,9 +66,59 @@ def _ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _start_session(user: User, request: Request, response: Response, db: Session, summary: str) -> User:
+    s = get_settings()
+    user.last_login_at = datetime.now(UTC)
+    response.set_cookie(
+        s.cookie_name,
+        create_access_token(user.id, user.role, user.token_version),
+        httponly=True,
+        secure=s.cookie_secure,
+        samesite="lax",
+        max_age=s.access_token_minutes * 60,
+        path="/",
+    )
+    audit.record(
+        db,
+        user_id=user.id,
+        action="auth.login",
+        entity_type="user",
+        entity_id=user.id,
+        summary=summary,
+        ip=_ip(request),
+    )
+    return user
+
+
+def _demo_user(db: Session) -> User | None:
+    """The demo account if it can be used now. The role check means it can never open a session that can write."""
+    if not get_settings().demo_login_enabled:
+        return None
+    return db.scalar(select(User).where(User.email == DEMO_EMAIL, User.is_active, User.role == "viewer"))
+
+
+class SignInOptions(BaseModel):
+    demo: bool
+
+
+@router.get("/auth/options", response_model=SignInOptions)
+def sign_in_options(db: Session = Depends(get_db)):
+    """What the sign-in page should offer. Public, so it says nothing else."""
+    return SignInOptions(demo=_demo_user(db) is not None)
+
+
+@router.post("/auth/demo", response_model=UserOut)
+def demo_login(request: Request, response: Response, db: Session = Depends(get_db)):
+    if not demo_limiter.hit(_ip(request)):
+        raise AppError("The demo is busy. Wait a few minutes and try again.", code="rate_limited", status_code=429)
+    user = _demo_user(db)
+    if not user:
+        raise NotFound("The demo is not available on this server.")
+    return _start_session(user, request, response, db, "Opened the demo")
+
+
 @router.post("/auth/login", response_model=UserOut)
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
-    s = get_settings()
     if not login_limiter.hit(f"{_ip(request)}:{body.email.lower()}"):
         raise AppError(
             "Too many sign-in attempts. Wait a few minutes and try again.", code="rate_limited", status_code=429
@@ -86,33 +137,14 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
         )
         db.commit()
         raise Unauthorized("Email or password is incorrect.")
-    user.last_login_at = datetime.now(UTC)
-    token = create_access_token(user.id, user.role, user.token_version)
-    response.set_cookie(
-        s.cookie_name,
-        token,
-        httponly=True,
-        secure=s.cookie_secure,
-        samesite="lax",
-        max_age=s.access_token_minutes * 60,
-        path="/",
-    )
-    audit.record(
-        db,
-        user_id=user.id,
-        action="auth.login",
-        entity_type="user",
-        entity_id=user.id,
-        summary="Signed in",
-        ip=_ip(request),
-    )
-    return user
+    return _start_session(user, request, response, db, "Signed in")
 
 
 @router.post("/auth/logout", status_code=204)
 def logout(response: Response, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    user.token_version += 1  # revokes every outstanding token for this user
-    db.add(user)
+    if not user.is_demo:  # one demo visitor leaving must not sign out the others
+        user.token_version += 1  # revokes every outstanding token for this user
+        db.add(user)
     audit.record(db, user_id=user.id, action="auth.logout", entity_type="user", entity_id=user.id, summary="Signed out")
     response.delete_cookie(get_settings().cookie_name, path="/")
 
@@ -155,6 +187,8 @@ def update_user(user_id: int, body: UserUpdate, admin: User = Depends(require_ad
     if u.id == admin.id and (body.role not in (None, "admin") or body.is_active is False):
         raise Conflict("You cannot remove your own admin access.")
     changes = body.model_dump(exclude_unset=True)
+    if u.is_demo and changes.keys() - {"is_active"}:
+        raise Conflict("The shared demo account can only be switched on or off.")
     if pw := changes.pop("password", None):
         u.password_hash = hash_password(pw)
         u.token_version += 1
