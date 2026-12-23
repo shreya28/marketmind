@@ -295,6 +295,7 @@ def test_place_lookup_for_map_view(viewer, anon, db, region):
         "name": "Alangulam",
         "latitude": 8.86,
         "longitude": 77.5,
+        "region_id": region.id,
     }
     assert viewer.get("/api/v1/scout/places/999999").status_code == 404
     assert anon.get(f"/api/v1/scout/places/{place.id}").status_code == 401

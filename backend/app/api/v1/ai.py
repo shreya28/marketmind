@@ -14,7 +14,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.deps import require_analyst, require_viewer
 from app.core.errors import AppError, NotFound
-from app.ml import activity, forecast
+from app.ml import activity, forecast, registry
 from app.models.ai import AgentRun, Document
 from app.models.geo import Region
 from app.models.intelligence import MLModel
@@ -46,8 +46,8 @@ class ModelOut(ORM):
 
 
 @router.get("/ml/models", response_model=list[ModelOut])
-def models(_: User = Depends(require_viewer), db: Session = Depends(get_db)):
-    return db.scalars(select(MLModel).order_by(MLModel.created_at.desc())).all()
+def models(region_id: int | None = None, _: User = Depends(require_viewer), db: Session = Depends(get_db)):
+    return db.scalars(select(MLModel).where(registry.for_region(region_id)).order_by(MLModel.created_at.desc())).all()
 
 
 @router.post("/ml/activity/train")
@@ -190,6 +190,7 @@ def ask(body: AskIn, _: User = Depends(require_viewer), db: Session = Depends(ge
 # ---------- agents ----------
 class RunIn(BaseModel):
     request: str = Field(min_length=5, max_length=2000)
+    region_id: int | None = Field(default=None, ge=1)
 
 
 def _run_dict(r: AgentRun, with_steps: bool = True) -> dict:
@@ -231,10 +232,12 @@ def start_run(body: RunIn, user: User = Depends(require_analyst), db: Session = 
     running = db.scalar(select(func.count()).select_from(AgentRun).where(AgentRun.status.in_(["queued", "running"])))
     if (running or 0) >= 3:
         raise AppError("Three analyses are already running. Try again when one finishes.", code="busy")
+    if body.region_id and not db.get(Region, body.region_id):
+        raise NotFound("Region not found.")
     run = AgentRun(request=body.request.strip(), status="queued", created_by=user.id)
     db.add(run)
     db.commit()
-    threading.Thread(target=run_agents, args=(run.id, run.request, user.id), daemon=True).start()
+    threading.Thread(target=run_agents, args=(run.id, run.request, user.id, body.region_id), daemon=True).start()
     return {"id": run.id, "status": run.status}
 
 

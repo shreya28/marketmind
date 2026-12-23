@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.models.geo import Business, Place
 from app.models.intelligence import FeasibilityAssessment, ResearchProject
+from app.services.regions import in_region
 from app.services.taxonomy import CATEGORIES, category_label
 
 DB_SOURCE = "MarketMind database (OpenStreetMap import, ODbL), queried just now"
@@ -140,7 +141,7 @@ def _project(db: Session, pid: int) -> list[dict]:
 
 def _counts(db: Session, q: str, region_id: int | None) -> list[dict]:
     facts = []
-    active = [Business.status == "active"] + ([Business.region_id == region_id] if region_id else [])
+    active = [Business.status == "active"] + ([in_region(Business.region_id, region_id)] if region_id else [])
     cat = _category_in(q)
     town = None
     m = re.search(r"\b(?:in|near|around|at)\s+([a-z][a-z .]{2,40}?)(?:\?|$|,|\s+(?:town|area|district))", q)

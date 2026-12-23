@@ -9,6 +9,7 @@ from app.core.errors import Conflict, NotFound
 from app.models.geo import Business
 from app.schemas.business import BusinessCreate, BusinessOut, BusinessUpdate, DuplicateCandidate
 from app.services import audit
+from app.services.regions import district_at, in_region
 from app.services.taxonomy import category_label, dedupe_key, industry_of
 
 OPTIONAL_FIELDS = ("address", "locality", "postal_code", "phone", "website", "opening_hours", "description")
@@ -54,7 +55,7 @@ def build_query(
     if category:
         stmt = stmt.where(Business.category == category)
     if region_id:
-        stmt = stmt.where(Business.region_id == region_id)
+        stmt = stmt.where(in_region(Business.region_id, region_id))
     if verification:
         stmt = stmt.where(Business.verification_status == verification)
     if city:
@@ -136,6 +137,9 @@ def create(db: Session, data: BusinessCreate, user_id: int | None) -> Business:
     payload = data.model_dump(exclude={"allow_duplicate"})
     if payload.get("website"):
         payload["website"] = str(payload["website"])
+    # The point decides the district, so a record added while browsing the whole state still lands in one.
+    if district := district_at(db, data.latitude, data.longitude):
+        payload["region_id"] = district.id
     b = Business(
         **payload,
         industry=industry_of(data.category),

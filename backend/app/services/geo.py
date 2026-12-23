@@ -42,7 +42,7 @@ def map_points(
         SELECT id, name, industry, category, latitude, longitude, verification_status, is_demo, locality
         FROM businesses
         WHERE status = 'active'
-          AND (CAST(:region AS int) IS NULL OR region_id = :region)
+          AND (CAST(:region AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
           AND (CAST(:industry AS text) IS NULL OR industry = :industry)
           AND (CAST(:category AS text) IS NULL OR category = :category)
           AND (:demo OR NOT is_demo)
@@ -50,6 +50,23 @@ def map_points(
         {"region": region_id, "industry": industry, "category": category, "demo": include_demo},
     ).mappings()
     return [dict(r) | {"category_label": category_label(r["category"])} for r in rows]
+
+
+def map_points_compact(db: Session, *, region_id: int | None, industry: str | None) -> dict:
+    """Positions only, for drawing a whole state: [id, lat, lon, index into industries]. Names load on demand."""
+    rows = db.execute(
+        text("""
+        SELECT id, round(latitude::numeric, 5)::float8 AS lat, round(longitude::numeric, 5)::float8 AS lon, industry
+        FROM businesses
+        WHERE status = 'active'
+          AND (CAST(:region AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
+          AND (CAST(:industry AS text) IS NULL OR industry = :industry)
+    """),
+        {"region": region_id, "industry": industry},
+    ).all()
+    industries = sorted({r.industry for r in rows})
+    ix = {name: i for i, name in enumerate(industries)}
+    return {"industries": industries, "rows": [[r.id, r.lat, r.lon, ix[r.industry]] for r in rows]}
 
 
 def nearby(
@@ -109,7 +126,7 @@ def grid_density(
           SELECT ST_SnapToGrid(ST_Transform(geog::geometry, 3857), :cell) AS cell, category
           FROM businesses
           WHERE status='active'
-            AND (CAST(:region AS int) IS NULL OR region_id = :region)
+            AND (CAST(:region AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
             AND (CAST(:category AS text) IS NULL OR category = :category)
             AND (CAST(:industry AS text) IS NULL OR industry = :industry)
         )
@@ -134,7 +151,7 @@ def clusters(
                    OVER () AS cid
           FROM businesses
           WHERE status='active'
-            AND (CAST(:region AS int) IS NULL OR region_id = :region)
+            AND (CAST(:region AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
             AND (CAST(:category AS text) IS NULL OR category = :category)
         )
         SELECT cid, count(*) AS size, avg(latitude) AS lat, avg(longitude) AS lon,
@@ -147,7 +164,7 @@ def clusters(
 
 
 def coverage_gaps(
-    db: Session, *, region_id: int, category: str, cell_m: int = 1000, min_activity: int = 5
+    db: Session, *, region_id: int, category: str, cell_m: int = 1000, min_activity: int = 5, limit: int | None = 25
 ) -> list[dict]:
     """Grid cells with commercial activity (>= min_activity businesses of any kind) but none of `category`.
 
@@ -157,15 +174,21 @@ def coverage_gaps(
         text("""
         WITH pts AS (
           SELECT ST_SnapToGrid(ST_Transform(geog::geometry, 3857), :cell) AS cell, category
-          FROM businesses WHERE status='active' AND region_id = :region
+          FROM businesses WHERE status='active' AND region_id = ANY(ARRAY(SELECT unnest(region_scope(:region))))
         )
         SELECT ST_Y(ST_Transform(cell, 4326)) AS lat, ST_X(ST_Transform(cell, 4326)) AS lon,
                count(*) AS activity, count(*) FILTER (WHERE category = ANY(CAST(:cats AS text[]))) AS target
         FROM pts GROUP BY cell
         HAVING count(*) >= :minact AND count(*) FILTER (WHERE category = ANY(CAST(:cats AS text[]))) = 0
-        ORDER BY activity DESC LIMIT 25
+        ORDER BY activity DESC LIMIT :limit
     """),
-        {"cell": cell_m, "region": region_id, "cats": competitor_categories(category), "minact": min_activity},
+        {
+            "cell": cell_m,
+            "region": region_id,
+            "cats": competitor_categories(category),
+            "minact": min_activity,
+            "limit": limit,
+        },
     ).mappings()
     return [dict(r) for r in rows]
 

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from app.ml import activity
+from app.ml import activity, registry
 from app.models.geo import DataSource, Region
 from app.rag import retrieve
 from app.services import dbhealth, feasibility, geo, market
@@ -96,7 +96,8 @@ def _count_by_category(db: Session, a: CategoryRegionArgs) -> dict:
             text("""
         SELECT category, count(*) AS n, count(*) FILTER (WHERE verification_status='verified') AS verified,
                count(*) FILTER (WHERE is_demo) AS demo
-        FROM businesses WHERE status='active' AND region_id=:r AND category = ANY(:c) GROUP BY category
+        FROM businesses WHERE status='active' AND region_id = ANY(ARRAY(SELECT unnest(region_scope(:r))))
+          AND category = ANY(:c) GROUP BY category
     """),
             {"r": a.region_id, "c": cats},
         )
@@ -104,7 +105,11 @@ def _count_by_category(db: Session, a: CategoryRegionArgs) -> dict:
         .all()
     )
     total = db.scalar(
-        text("SELECT count(*) FROM businesses WHERE status='active' AND region_id=:r"), {"r": a.region_id}
+        text(
+            "SELECT count(*) FROM businesses WHERE status='active' "
+            "AND region_id = ANY(ARRAY(SELECT unnest(region_scope(:r))))"
+        ),
+        {"r": a.region_id},
     )
     return {"region_total": total, "categories": [dict(r) for r in rows], "competitor_total": sum(r["n"] for r in rows)}
 
@@ -119,7 +124,7 @@ def _provenance(db: Session, a: RegionArgs) -> dict:
                count(*) FILTER (WHERE is_demo) AS demo,
                count(*) FILTER (WHERE source_id IS NULL) AS no_source,
                count(*) FILTER (WHERE phone IS NULL AND website IS NULL) AS no_contact
-        FROM businesses WHERE status='active' AND region_id=:r
+        FROM businesses WHERE status='active' AND region_id = ANY(ARRAY(SELECT unnest(region_scope(:r))))
     """),
             {"r": a.region_id},
         )
@@ -131,7 +136,8 @@ def _provenance(db: Session, a: RegionArgs) -> dict:
             text("""
         SELECT s.organisation, s.source_type, s.license, s.access_date, count(b.id) AS records
         FROM businesses b JOIN data_sources s ON s.id=b.source_id
-        WHERE b.status='active' AND b.region_id=:r GROUP BY 1,2,3,4 ORDER BY records DESC
+        WHERE b.status='active'
+          AND b.region_id = ANY(ARRAY(SELECT unnest(region_scope(:r)))) GROUP BY 1,2,3,4 ORDER BY records DESC
     """),
             {"r": a.region_id},
         )
@@ -170,9 +176,8 @@ def _ml_location(db: Session, a: PointArgs) -> dict:
         pred = activity.predict_cells(db, region)
         pred["trained_now"] = {"version": trained["version"], "algorithm": trained["algorithm"], "reason": str(first)}
     nearest = min(pred["cells"], key=lambda c: (c["lat"] - a.lat) ** 2 + (c["lon"] - a.lon) ** 2)
-    from app.models.intelligence import MLModel
 
-    meta = db.scalar(select(MLModel).where(MLModel.name == activity.MODEL_NAME, MLModel.is_active.is_(True)))
+    meta = registry.active(db, activity.MODEL_NAME, a.region_id)
     return {
         "available": True,
         "model": pred["model"],

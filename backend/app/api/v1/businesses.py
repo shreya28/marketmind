@@ -1,12 +1,13 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.deps import require_admin, require_analyst, require_viewer
-from app.models.geo import DataSource, Region
+from app.models.geo import DataSource
 from app.models.user import User
 from app.schemas.business import (
     BusinessCreate,
@@ -17,6 +18,7 @@ from app.schemas.business import (
 )
 from app.schemas.common import Page, RegionOut, SourceOut
 from app.services import businesses as svc
+from app.services import regions as region_svc
 from app.services.taxonomy import CATEGORIES, INDUSTRIES
 
 router = APIRouter(tags=["business directory"])
@@ -32,7 +34,13 @@ def taxonomy(_: User = Depends(require_viewer)):
 
 @router.get("/regions", response_model=list[RegionOut])
 def regions(_: User = Depends(require_viewer), db: Session = Depends(get_db)):
-    return db.scalars(select(Region).order_by(Region.name)).all()
+    return region_svc.with_counts(db)
+
+
+@router.get("/regions/boundaries")
+def region_boundaries(_: User = Depends(require_viewer), db: Session = Depends(get_db)):
+    # Outlines change only with a new release, so the browser may keep them for a day.
+    return JSONResponse(region_svc.boundaries(db), headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.get("/sources", response_model=list[SourceOut])

@@ -46,3 +46,6 @@ class RegionOut(ORM):
     bbox_west: float
     bbox_north: float
     bbox_east: float
+    kind: str
+    parent_id: int | None
+    businesses: int = 0

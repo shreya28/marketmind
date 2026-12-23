@@ -18,7 +18,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import KFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import InsufficientData
@@ -52,9 +52,10 @@ def build_dataset(db: Session, region: Region, *, exclude_demo: bool = True) -> 
             text("""
         SELECT ST_X(ST_SnapToGrid(ST_Transform(geog::geometry, 3857), :cell)) AS gx,
                ST_Y(ST_SnapToGrid(ST_Transform(geog::geometry, 3857), :cell)) AS gy,
-               category, industry
+               category, industry, region_id
         FROM businesses
-        WHERE status='active' AND region_id = :rid AND (NOT :xdemo OR NOT is_demo)
+        WHERE status='active'
+          AND region_id = ANY(ARRAY(SELECT unnest(region_scope(:rid)))) AND (NOT :xdemo OR NOT is_demo)
     """),
             {"cell": CELL_M, "rid": region.id, "xdemo": exclude_demo},
         )
@@ -68,10 +69,15 @@ def build_dataset(db: Session, region: Region, *, exclude_demo: bool = True) -> 
     g = df.groupby(["gx", "gy"])
     out = pd.DataFrame({"target": g["is_target"].sum()})
     for a in ANCHORS:
-        out[f"n_{a}"] = g["category"].apply(lambda s, a=a: int((s == a).sum()))
+        out[f"n_{a}"] = (df["category"] == a).groupby([df["gx"], df["gy"]]).sum().astype(int)
+    out["region_id"] = g["region_id"].first()
     out = out.reset_index()
-    cx = region.center_lon * 20037508.34 / 180
-    cy = math.log(math.tan((90 + region.center_lat) * math.pi / 360)) * 6378137
+    # Distance to the centre of the cell's own district, so the feature means the same thing state-wide.
+    centres = {r.id: (r.center_lon, r.center_lat) for r in db.scalars(select(Region))}
+    lon = out["region_id"].map(lambda i: centres[i][0]).astype(float)
+    lat = out.pop("region_id").map(lambda i: centres[i][1]).astype(float)
+    cx = lon * 20037508.34 / 180
+    cy = np.log(np.tan((90 + lat) * math.pi / 360)) * 6378137
     out["dist_center_km"] = np.hypot(out["gx"] - cx, out["gy"] - cy) / 1000
     return out
 
@@ -143,7 +149,7 @@ def train(db: Session, region: Region, user_id: int | None) -> dict:
         "Trained on businesses mapped in OpenStreetMap and this directory; unmapped businesses lower the targets.",
         f"Unit of analysis is a ~{CELL_M} m grid cell; results do not describe individual sites.",
         "No population, income or footfall data is used, so it measures association, not demand.",
-        f"Small dataset ({len(df)} cells); treat predictions as indicative.",
+        f"{'Small dataset' if len(df) < 1000 else 'Dataset'} of {len(df)} cells; treat predictions as indicative.",
     ]
     if metrics["test_rmse"] >= metrics["baseline_rmse"]:
         limitations.insert(0, "The model does not beat a simple average on held-out data; do not rely on it.")
@@ -187,7 +193,7 @@ def _importances(model, X_te, y_te) -> list[dict]:
 
 
 def predict_cells(db: Session, region: Region) -> dict:
-    meta, model = registry.load_active(db, MODEL_NAME)
+    meta, model = registry.load_active(db, MODEL_NAME, region.id)
     df = build_dataset(db, region)
     if df.empty:
         raise InsufficientData("No mapped businesses in this region.")

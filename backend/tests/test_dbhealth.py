@@ -8,7 +8,7 @@ def test_health_report(analyst, town):
     h = analyst.get("/api/v1/database/health").json()
     keys = {c["key"] for c in h["checks"]}
     assert {"connections", "migrations", "duplicates", "indexes"} <= keys
-    assert h["migration_revision"] == "0002"
+    assert h["migration_revision"] == "0003"
     assert any(t["table"] == "businesses" for t in h["tables"])
 
 

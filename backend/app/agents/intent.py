@@ -7,9 +7,10 @@ when the rules cannot classify the intent.
 import json
 import re
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.models.geo import Region
 from app.rag import llm
 
 INTENTS = (
@@ -120,27 +121,32 @@ def detect_category(request: str) -> str | None:
     return None
 
 
-def detect_locations(db: Session, request: str) -> list[dict]:
-    """Find gazetteer place names mentioned in the request (longest names first, towns preferred)."""
+def detect_locations(db: Session, request: str, region: Region | None = None) -> list[dict]:
+    """Find place names mentioned in the request: longest names first, the chosen area first, towns preferred.
+
+    Tamil Nadu has thousands of mapped villages, many sharing ordinary words, so outside the chosen district a
+    village only counts when the request says "in", "near", "at" or "around" it."""
+    low = request.lower()
     rows = (
         db.execute(
             text("""
-        SELECT DISTINCT ON (lower(name)) name, place_type, latitude, longitude FROM places
-        ORDER BY lower(name), CASE place_type WHEN 'city' THEN 0 WHEN 'town' THEN 1 ELSE 2 END
-    """)
+        SELECT DISTINCT ON (lower(name)) name, place_type, latitude, longitude, region_id,
+               coalesce(region_id = :rid, false) AS local
+        FROM places WHERE length(name) >= 4 AND position(lower(name) IN :low) > 0
+        ORDER BY lower(name), coalesce(region_id = :rid, false) DESC,
+                 CASE place_type WHEN 'city' THEN 0 WHEN 'town' THEN 1 ELSE 2 END, id
+    """),
+            {"low": low, "rid": region.id if region else None},
         )
         .mappings()
         .all()
     )
-    low = request.lower()
-    found = []
+    found: list[dict] = []
     for r in sorted(rows, key=lambda r: -len(r["name"])):
         name = r["name"].lower()
-        if (
-            len(name) >= 4
-            and re.search(rf"\b{re.escape(name)}\b", low)
-            and not any(name in f["name"].lower() for f in found)
-        ):
+        sure = r["local"] or r["place_type"] in ("city", "town")
+        lead = "" if sure else r"(?:in|near|at|around)\s+"
+        if re.search(rf"\b{lead}{re.escape(name)}\b", low) and not any(name in f["name"].lower() for f in found):
             found.append(
                 {
                     "name": r["name"],
@@ -148,9 +154,23 @@ def detect_locations(db: Session, request: str) -> list[dict]:
                     "lat": r["latitude"],
                     "lon": r["longitude"],
                     "match": "gazetteer",
+                    "region_id": r["region_id"],
                 }
             )
-    found.sort(key=lambda f: low.find(f["name"].lower()))
+    for d in db.scalars(select(Region).where(Region.kind == "district")):
+        name = (d.district or d.name).lower()
+        if re.search(rf"\b{re.escape(name)}\b", low) and not any(name in f["name"].lower() for f in found):
+            found.append(
+                {
+                    "name": d.name,
+                    "type": "district",
+                    "lat": d.center_lat,
+                    "lon": d.center_lon,
+                    "match": "district",
+                    "region_id": d.id,
+                }
+            )
+    found.sort(key=lambda f: low.find(f["name"].lower().removesuffix(" district")))
     return found
 
 
@@ -174,12 +194,12 @@ def classify(request: str) -> tuple[str, str]:
     return "market_research", "default"
 
 
-def understand(db: Session, request: str) -> dict:
+def understand(db: Session, request: str, region: Region | None = None) -> dict:
     intent, method = classify(request)
     return {
         "intent": intent,
         "intent_method": method,
         "category": detect_category(request),
-        "locations": detect_locations(db, request),
+        "locations": detect_locations(db, request, region),
         "stated_assumptions": extract_assumptions(request),
     }

@@ -51,7 +51,7 @@ MODULES = [
         "/directory",
         "viewer",
         [
-            ("DATA_SOURCES.md", "The Tenkasi extract"),
+            ("DATA_SOURCES.md", "The Tamil Nadu extract"),
             ("DATA_SOURCES.md", "Category mapping"),
             ("API_DOCUMENTATION.md", "Business directory"),
         ],
@@ -185,7 +185,7 @@ MODULES = [
         "Data pipelines",
         "/pipelines",
         "viewer",
-        [("DATA_SOURCES.md", "The Tenkasi extract"), ("API_DOCUMENTATION.md", "Reports, pipelines & database")],
+        [("DATA_SOURCES.md", "The Tamil Nadu extract"), ("API_DOCUMENTATION.md", "Reports, pipelines & database")],
         [
             ("pipelines", "Pipelines", "Imports and scans, their schedules and how each run went."),
         ],
@@ -294,7 +294,8 @@ def build() -> dict:
     return {
         "generated_from": ["README.md", "docs/", "frontend/src/components/evidence.tsx"],
         "product": "MarketMind Intelligence: location-aware market research, competitor intelligence and feasibility "
-        "analysis on open data. Demonstration study area: Tenkasi district, Tamil Nadu.",
+        "analysis on open data. Study area: all 38 districts of Tamil Nadu; pick one, "
+        "or the whole state, at the top left.",
         "evidence": _evidence(),
         "modules": modules,
     }

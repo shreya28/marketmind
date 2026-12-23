@@ -120,7 +120,7 @@ def health(db: Session) -> dict:
             "key": "consistency",
             "label": "Data consistency",
             "status": "warning" if quality["outside_region"] else "ok",
-            "detail": f"{quality['outside_region']} businesses lie outside their region's bounds",
+            "detail": f"{quality['outside_region']} businesses lie outside their district's boundary",
         },
     ]
     return {

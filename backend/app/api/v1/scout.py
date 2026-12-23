@@ -47,7 +47,7 @@ def place(place_id: int, _: User = Depends(require_viewer), db: Session = Depend
     p = db.get(Place, place_id)
     if not p:
         raise NotFound("Place not found.")
-    return {"id": p.id, "name": p.name, "latitude": p.latitude, "longitude": p.longitude}
+    return {"id": p.id, "name": p.name, "latitude": p.latitude, "longitude": p.longitude, "region_id": p.region_id}
 
 
 @router.get("/status")

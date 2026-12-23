@@ -1,8 +1,10 @@
 """OpenStreetMap ingestion: extract (Overpass API or committed snapshot) -> transform -> validate ->
 deduplicate -> load. Data © OpenStreetMap contributors, ODbL 1.0."""
 
+import gzip
 import json
 import re
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -13,9 +15,11 @@ from sqlalchemy.orm import Session
 from app.models.geo import Business, DataSource, Place, Region
 from app.pipelines.base import RetryableError, RunStats, register
 from app.services.businesses import point_wkt
+from app.services.regions import reassign_by_boundary
 from app.services.taxonomy import category_label, classify_osm, dedupe_key, industry_of
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "osm"
+LIVE_PAUSE_S = 5  # between districts in a state-wide refresh: Overpass is a shared, free service
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 USER_AGENT = "MarketMind-Intelligence/0.1 (open-source business research tool)"
 OSM_SOURCE = {
@@ -30,15 +34,19 @@ OSM_SOURCE = {
 
 
 def overpass_query(r: Region) -> str:
-    bbox = f"{r.bbox_south},{r.bbox_west},{r.bbox_north},{r.bbox_east}"
-    return f"""[out:json][timeout:90];
-(
-  nwr["shop"]({bbox});
-  nwr["amenity"]({bbox});
-  nwr["office"]({bbox});
-  nwr["healthcare"]({bbox});
-  nwr["tourism"~"hotel|guest_house|motel|hostel"]({bbox});
-  node["place"~"^(city|town|village|suburb|neighbourhood|quarter)$"]({bbox});
+    """One request for a study area: its real OSM boundary when we know it, otherwise its bounding box."""
+    if r.osm_relation_id:
+        head, where = f"area({3_600_000_000 + r.osm_relation_id})->.a;\n", "area.a"
+    else:
+        head, where = "", f"{r.bbox_south},{r.bbox_west},{r.bbox_north},{r.bbox_east}"
+    return f"""[out:json][timeout:180];
+{head}(
+  nwr["shop"]({where});
+  nwr["amenity"]({where});
+  nwr["office"]({where});
+  nwr["healthcare"]({where});
+  nwr["tourism"~"hotel|guest_house|motel|hostel"]({where});
+  node["place"~"^(city|town|village|suburb|neighbourhood|quarter)$"]({where});
 );
 out center tags;"""
 
@@ -46,18 +54,24 @@ out center tags;"""
 def fetch_overpass(r: Region) -> dict:
     try:
         resp = httpx.post(
-            OVERPASS_URL, data={"data": overpass_query(r)}, timeout=120, headers={"User-Agent": USER_AGENT}
+            OVERPASS_URL, data={"data": overpass_query(r)}, timeout=200, headers={"User-Agent": USER_AGENT}
         )
     except httpx.HTTPError as exc:
         raise RetryableError(f"Overpass unreachable: {exc}") from exc
     if resp.status_code in (429, 502, 503, 504):
         raise RetryableError(f"Overpass busy (HTTP {resp.status_code})")
     resp.raise_for_status()
-    return resp.json()
+    payload = resp.json()
+    # Overpass reports a timeout or memory limit as HTTP 200 with a remark and partial data. Never keep that.
+    if "error" in (payload.get("remark") or "").lower():
+        raise RetryableError(f"Overpass returned a partial result: {payload['remark'][:200]}")
+    if not payload.get("elements"):
+        raise RetryableError("Overpass returned no elements")
+    return payload
 
 
 def snapshot_path(region_slug: str) -> Path:
-    return DATA_DIR / f"{region_slug}.json"
+    return DATA_DIR / f"{region_slug}.json.gz"
 
 
 def save_snapshot(region_slug: str, payload: dict) -> Path:
@@ -71,8 +85,16 @@ def save_snapshot(region_slug: str, payload: dict) -> Path:
             "license": OSM_SOURCE["license"],
         },
     }
-    p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    tmp = p.with_suffix(".tmp")
+    tmp.write_bytes(gzip.compress(raw, 9, mtime=0))
+    tmp.replace(p)  # a crash mid-write never leaves a broken snapshot behind
     return p
+
+
+def read_snapshot(region_slug: str) -> dict | None:
+    p = snapshot_path(region_slug)
+    return json.loads(gzip.decompress(p.read_bytes())) if p.exists() else None
 
 
 _digits = re.compile(r"\D")
@@ -161,7 +183,11 @@ def get_or_create_osm_source(db: Session) -> DataSource:
 
 def load_records(db: Session, stats: RunStats, region: Region, elements: list[dict]) -> None:
     src = get_or_create_osm_source(db)
-    existing = {b.external_ref: b for b in db.scalars(select(Business).where(Business.external_ref.like("osm:%")))}
+    refs = [f"osm:{el['type']}/{el['id']}" for el in elements]
+    existing: dict[str, Business] = {}
+    for i in range(0, len(refs), 5000):  # only this extract's records, not the whole directory
+        for b in db.scalars(select(Business).where(Business.external_ref.in_(refs[i : i + 5000]))):
+            existing[b.external_ref] = b
     seen_keys: dict[tuple[str, int, int], str] = {}
     for el in elements:
         rec = transform(el, region)
@@ -213,9 +239,14 @@ def load_records(db: Session, stats: RunStats, region: Region, elements: list[di
     db.flush()
 
 
-def load_places(db: Session, stats: RunStats, region: Region, elements: list[dict]) -> None:
+def load_places(db: Session, stats: RunStats, region: Region, elements: list[dict]) -> int:
     src = get_or_create_osm_source(db)
-    existing = {p.external_ref: p for p in db.scalars(select(Place).where(Place.region_id == region.id))}
+    existing = {
+        p.external_ref: p
+        for p in db.scalars(
+            select(Place).where(Place.external_ref.in_([f"osm:{e['type']}/{e['id']}" for e in elements]))
+        )
+    }
     n = 0
     for el in elements:
         tags = el.get("tags") or {}
@@ -238,8 +269,8 @@ def load_places(db: Session, stats: RunStats, region: Region, elements: list[dic
         else:
             db.add(Place(external_ref=ref, **vals))
         n += 1
-    stats.note(f"{n} named places loaded into the gazetteer")
     db.flush()
+    return n
 
 
 @register(
@@ -251,24 +282,53 @@ def load_places(db: Session, stats: RunStats, region: Region, elements: list[dic
     schedule="weekly",
 )
 def osm_pipeline(db: Session, stats: RunStats, params: dict) -> None:
-    slug = params.get("region", "tenkasi")
+    slug = params.get("region", "tamil-nadu")
     region = db.scalar(select(Region).where(Region.slug == slug))
     if not region:
         raise ValueError(f"Region '{slug}' does not exist")
-    if params.get("live"):
-        stats.note("Fetching live data from the Overpass API")
-        payload = fetch_overpass(region)
-        save_snapshot(slug, payload)
-        stats.note("Snapshot refreshed")
+    if region.kind == "state":
+        districts = db.scalars(select(Region).where(Region.parent_id == region.id).order_by(Region.name)).all()
+        stats.note(f"{len(districts)} districts in {region.name}")
+        for i, d in enumerate(districts):
+            _import_district(db, stats, d, live=bool(params.get("live")), pause=LIVE_PAUSE_S if i else 0, whole=False)
+            db.flush()
+            db.expunge_all()  # keep memory flat across the state; flushed rows stay in the transaction
     else:
-        p = snapshot_path(slug)
-        if not p.exists():
-            raise ValueError(f"No snapshot for '{slug}'. Run with live=true to fetch one.")
-        payload = json.loads(p.read_text(encoding="utf-8"))
-        stats.note(f"Using snapshot fetched {payload.get('_marketmind', {}).get('fetched_at', '?')}")
+        _import_district(db, stats, region, live=bool(params.get("live")))
+    if moved := reassign_by_boundary(db):
+        stats.note(f"{moved} records moved to the district whose boundary contains them")
+    stats.note(f"inserted={stats.inserted} updated={stats.updated} rejected={stats.rejected}")
+
+
+def _import_district(
+    db: Session, stats: RunStats, region: Region, *, live: bool, pause: float = 0, whole: bool = True
+) -> None:
+    """Import one district. In a state-wide run (whole=False) a busy Overpass falls back to the saved snapshot."""
+    slug, payload = region.slug, None
+    if live:
+        time.sleep(pause)
+        try:
+            payload = fetch_overpass(region)
+            save_snapshot(slug, payload)
+            how = "live from Overpass, snapshot refreshed"
+        except RetryableError as exc:
+            if whole:
+                raise
+            stats.note(f"{region.name}: {exc}; using the saved snapshot instead")
+    if payload is None:
+        payload = read_snapshot(slug)
+        if payload is None:
+            if whole:
+                raise ValueError(f"No snapshot for '{slug}'. Run with live=true to fetch one.")
+            stats.note(f"{region.name}: SKIPPED, no snapshot and no live data")
+            return
+        how = f"snapshot of {payload.get('_marketmind', {}).get('fetched_at', '?')[:10]}"
     elements = payload.get("elements", [])
-    stats.note(f"{len(elements)} raw OSM elements")
+    before = stats.inserted, stats.updated
     places = [e for e in elements if (e.get("tags") or {}).get("place")]
     load_places(db, stats, region, places)
     load_records(db, stats, region, [e for e in elements if not (e.get("tags") or {}).get("place")])
-    stats.note(f"inserted={stats.inserted} updated={stats.updated} rejected={stats.rejected}")
+    stats.note(
+        f"{region.name}: {len(elements)} elements ({how}), {stats.inserted - before[0]} added, "
+        f"{stats.updated - before[1]} updated"
+    )

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -22,11 +23,25 @@ def points(
     db: Session = Depends(get_db),
 ):
     pts = geo.map_points(db, region_id=region_id, industry=industry, category=category, include_demo=include_demo)
-    return {
-        "count": len(pts),
-        "points": pts,
-        "attribution": "Business data © OpenStreetMap contributors (ODbL) and analyst entries",
-    }
+    # Plain values only: skipping FastAPI's per-value conversion saves seconds on a large district.
+    return JSONResponse(
+        {
+            "count": len(pts),
+            "points": pts,
+            "attribution": "Business data © OpenStreetMap contributors (ODbL) and analyst entries",
+        }
+    )
+
+
+@router.get("/points/compact")
+def points_compact(
+    region_id: int | None = None,
+    industry: str | None = None,
+    _: User = Depends(require_viewer),
+    db: Session = Depends(get_db),
+):
+    out = geo.map_points_compact(db, region_id=region_id, industry=industry or None)
+    return JSONResponse(out | {"count": len(out["rows"])})
 
 
 @router.get("/density")
@@ -65,7 +80,7 @@ def gaps(
     db: Session = Depends(get_db),
 ):
     return {
-        "cells": geo.coverage_gaps(db, region_id=region_id, category=category, cell_m=cell_m),
+        "cells": geo.coverage_gaps(db, region_id=region_id, category=category, cell_m=cell_m, limit=2000),
         "note": "Cells with commercial activity but no similar outlet. Leads to investigate, not proof of demand.",
     }
 

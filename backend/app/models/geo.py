@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from geoalchemy2 import Geography
+from geoalchemy2 import Geography, Geometry
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -23,9 +23,15 @@ VERIFICATION = ("verified", "unverified", "needs_review", "rejected")
 
 
 class Region(TimestampMixin, Base):
-    """A study area (city / district). New regions are rows, not code changes."""
+    """A study area: a district, or a state that groups districts. New regions are rows, not code changes.
+
+    Businesses and places belong to a district. Filters expand a state with the SQL function region_scope()."""
 
     __tablename__ = "regions"
+    __table_args__ = (
+        CheckConstraint("kind in ('state','district')", name="kind_valid"),
+        Index("ix_regions_boundary", "boundary", postgresql_using="gist"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(64), unique=True)
@@ -39,6 +45,13 @@ class Region(TimestampMixin, Base):
     bbox_west: Mapped[float] = mapped_column(Float)
     bbox_north: Mapped[float] = mapped_column(Float)
     bbox_east: Mapped[float] = mapped_column(Float)
+    kind: Mapped[str] = mapped_column(String(16), default="district", server_default="district")
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id", ondelete="SET NULL"), index=True)
+    osm_relation_id: Mapped[int | None] = mapped_column(Integer)
+    # Simplified outline from OpenStreetMap: for drawing and for "which district is this point in", not legal use.
+    boundary: Mapped[object | None] = mapped_column(
+        Geometry(geometry_type="MULTIPOLYGON", srid=4326, spatial_index=False), deferred=True
+    )
     notes: Mapped[str | None] = mapped_column(Text)
 
 

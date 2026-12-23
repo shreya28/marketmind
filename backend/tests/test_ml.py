@@ -6,7 +6,8 @@ import pandas as pd
 import pytest
 
 from app.core.errors import InsufficientData
-from app.ml import activity, forecast
+from app.ml import activity, forecast, registry
+from app.models.geo import Region
 from tests.conftest import CENTER, add_business
 
 
@@ -58,6 +59,25 @@ def test_api_train_permissions(viewer, analyst, region, db):
     assert viewer.post(f"/api/v1/ml/activity/train?region_id={region.id}").status_code == 403
     r = analyst.post(f"/api/v1/ml/activity/train?region_id={region.id}")
     assert r.status_code == 422 and r.json()["error"]["code"] == "insufficient_data"
+
+
+def test_models_are_listed_for_the_chosen_area_only(viewer, db, region):
+    madurai = db.query(Region).filter_by(slug="madurai").one()
+    meta = dict(task="regression", algorithm="linear_regression", dataset_size=1, features=[], metrics={})
+    meta |= dict(candidates=[], limitations=[], data_provenance="calculated")
+    for r in (region, madurai):
+        registry.save(
+            db,
+            name="t",
+            estimator=None,
+            meta={**meta, "dataset_name": r.name, "params": {"region_id": r.id}},
+            user_id=None,
+        )
+    db.commit()
+    got = viewer.get("/api/v1/ml/models", params={"region_id": madurai.id}).json()
+    assert [m["dataset_name"] for m in got] == [madurai.name]
+    everything = viewer.get("/api/v1/ml/models").json()
+    assert len(everything) == 2 and all(m["is_active"] for m in everything)  # one active model per area
 
 
 def _csv(values, start="2021-01-01", freq="MS") -> bytes:

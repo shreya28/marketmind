@@ -9,10 +9,11 @@ from pydantic import ValidationError
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from app.models.geo import Business, DataSource, Region
+from app.models.geo import Business, DataSource
 from app.pipelines.base import RunStats, register
 from app.schemas.business import BusinessCreate
 from app.services.businesses import find_duplicates, point_wkt
+from app.services.regions import district_at
 from app.services.taxonomy import dedupe_key, industry_of
 
 STALE_DAYS = 365
@@ -40,8 +41,10 @@ def quality_issues(db: Session) -> dict:
         db.scalar(
             text("""
         SELECT count(*) FROM businesses b JOIN regions r ON r.id = b.region_id
-        WHERE b.status='active' AND NOT (b.latitude BETWEEN r.bbox_south AND r.bbox_north
-              AND b.longitude BETWEEN r.bbox_west AND r.bbox_east)
+        WHERE b.status='active' AND NOT CASE
+          WHEN r.boundary IS NOT NULL THEN ST_DWithin(r.boundary, b.geog::geometry, 0.005)  -- ~500 m margin
+          ELSE b.latitude BETWEEN r.bbox_south AND r.bbox_north AND b.longitude BETWEEN r.bbox_west AND r.bbox_east
+        END
     """)
         )
         or 0
@@ -144,7 +147,6 @@ CSV_FIELDS = [
 )
 def csv_pipeline(db: Session, stats: RunStats, params: dict) -> None:
     path = Path(params["path"])
-    region = db.scalar(select(Region).where(Region.slug == params.get("region", "tenkasi")))
     src = DataSource(
         organisation=params.get("source_organisation") or "User upload",
         title=params.get("source_title") or path.name,
@@ -162,7 +164,7 @@ def csv_pipeline(db: Session, stats: RunStats, params: dict) -> None:
         stats.processed += 1
         clean = {k: (row.get(k) or "").strip() or None for k in CSV_FIELDS}
         try:
-            data = BusinessCreate(**clean, region_id=region.id if region else None, source_id=src.id)
+            data = BusinessCreate(**clean, source_id=src.id)
         except ValidationError as exc:
             stats.reject(f"row {i}", "; ".join(f"{e['loc'][0]}: {e['msg']}" for e in exc.errors()))
             continue
@@ -171,6 +173,8 @@ def csv_pipeline(db: Session, stats: RunStats, params: dict) -> None:
             continue
         payload = data.model_dump(exclude={"allow_duplicate"})
         payload["website"] = str(payload["website"]) if payload.get("website") else None
+        district = district_at(db, data.latitude, data.longitude)  # None outside Tamil Nadu: kept, but in no area
+        payload["region_id"] = district.id if district else None
         db.add(
             Business(
                 **payload,

@@ -31,7 +31,7 @@ def _start_scheduler():
         day_of_week="sun",
         hour=3,
         args=["osm_businesses"],
-        kwargs={"triggered_by": "scheduler", "params": {"region": "tenkasi", "live": True}},
+        kwargs={"triggered_by": "scheduler", "params": {"region": "tamil-nadu", "live": True}},
         id="osm_weekly",
     )
     sched.add_job(

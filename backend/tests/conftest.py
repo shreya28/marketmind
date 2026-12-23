@@ -18,6 +18,8 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["SCOUT_ENABLED"] = "true"
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="mm-test-")
 os.environ["BOOTSTRAP_ADMIN_EMAIL"] = ""
+# Tiny test models train far faster on two threads than on every core of a busy machine.
+os.environ.setdefault("OMP_NUM_THREADS", "2")
 
 import pytest  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -36,6 +38,7 @@ from app.services.taxonomy import dedupe_key, industry_of  # noqa: E402
 
 get_settings.cache_clear()
 PASSWORD = "correct-horse-battery"
+PASSWORD_HASH = hash_password(PASSWORD)  # hashing is slow on purpose; once is enough for test accounts
 BACKEND = os.path.dirname(os.path.dirname(__file__))
 
 
@@ -46,16 +49,21 @@ def migrated():
     cfg.cmd_opts = type("o", (), {"x": [f"url={get_settings().database_url}"]})()
     command.downgrade(cfg, "base")
     command.upgrade(cfg, "head")
+    with session_factory()() as db:
+        bootstrap.ensure_regions(db)
+        db.commit()
     yield
 
 
 @pytest.fixture(autouse=True)
 def clean(migrated):
+    # The 39 regions are fixed reference data and slow to reload, so they stay between tests (test_regions checks
+    # loading them). No other table is emptied by keeping them: regions only points at itself.
     with get_engine().begin() as c:
         tables = (
             c.execute(
                 text("""SELECT tablename FROM pg_tables WHERE schemaname='public'
-                                   AND tablename NOT IN ('alembic_version','spatial_ref_sys')""")
+                                   AND tablename NOT IN ('alembic_version','spatial_ref_sys','regions')""")
             )
             .scalars()
             .all()
@@ -70,17 +78,12 @@ def clean(migrated):
 
     llm._status_cache.clear()
     with session_factory()() as db:
-        bootstrap.ensure_regions(db)
         import app.pipelines  # noqa: F401
         from app.pipelines.base import sync_definitions
 
         sync_definitions(db)
         for role in ("admin", "analyst", "viewer"):
-            db.add(
-                User(
-                    email=f"{role}@test.local", full_name=role.title(), role=role, password_hash=hash_password(PASSWORD)
-                )
-            )
+            db.add(User(email=f"{role}@test.local", full_name=role.title(), role=role, password_hash=PASSWORD_HASH))
         db.commit()
     yield
 

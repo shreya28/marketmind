@@ -21,4 +21,4 @@ ENV STORAGE_DIR=/app/storage
 
 EXPOSE 8030
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD curl -fs http://127.0.0.1:8030/api/health || exit 1
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8030 --proxy-headers"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8030 --proxy-headers --timeout-keep-alive 75"]

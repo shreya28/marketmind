@@ -6,7 +6,7 @@ prompt-injected model or document cannot make Scout do anything.
 import re
 from dataclasses import dataclass, field
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.models.geo import Place
@@ -116,8 +116,12 @@ def plan_for(question: str, page: str | None, db: Session, user: User) -> Plan:
         place = None
         for row in db.execute(
             select(Place.id, Place.name)
-            .where(Place.place_type.in_(["town", "city", "village"]))
-            .order_by(func.length(Place.name).desc())
+            .where(
+                Place.place_type.in_(["town", "city", "village"]),
+                func.length(Place.name) >= 3,
+                func.strpos(q, func.lower(Place.name)) > 0,
+            )
+            .order_by(func.length(Place.name).desc(), case({"city": 0, "town": 1}, value=Place.place_type, else_=2))
         ).all():
             if re.search(rf"\b{re.escape(row.name.lower())}\b", q):
                 place = row

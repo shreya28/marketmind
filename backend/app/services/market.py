@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import NotFound
 from app.models.geo import Business, CompetitorProfile, Region
 from app.services.geo import competitor_categories
+from app.services.regions import in_region
 from app.services.taxonomy import category_label
 
 
@@ -18,7 +19,7 @@ def resolve_place(db: Session, query: str, region_id: int | None = None) -> dict
         db.execute(
             text("""
         SELECT id, name, place_type, latitude, longitude, similarity(lower(name), lower(:q)) AS sim
-        FROM places WHERE (CAST(:rid AS int) IS NULL OR region_id = :rid)
+        FROM places WHERE (CAST(:rid AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:rid)))))
           AND (lower(name) = lower(:q) OR similarity(lower(name), lower(:q)) > 0.4)
         ORDER BY (lower(name) = lower(:q)) DESC,
                  CASE place_type WHEN 'city' THEN 0 WHEN 'town' THEN 1 WHEN 'suburb' THEN 2 ELSE 3 END,
@@ -54,9 +55,12 @@ def resolve_place(db: Session, query: str, region_id: int | None = None) -> dict
 def search_places(db: Session, q: str, limit: int = 8) -> list[dict]:
     rows = db.execute(
         text("""
-        SELECT name, place_type, latitude, longitude FROM places
-        WHERE name ILIKE :like OR similarity(lower(name), lower(:q)) > 0.3
-        ORDER BY (name ILIKE :prefix) DESC, similarity(lower(name), lower(:q)) DESC LIMIT :n
+        SELECT p.name, p.place_type, p.latitude, p.longitude, p.region_id, r.name AS region_name
+        FROM places p LEFT JOIN regions r ON r.id = p.region_id
+        WHERE p.name ILIKE :like OR similarity(lower(p.name), lower(:q)) > 0.3
+        ORDER BY (lower(p.name) = lower(:q)) DESC, (p.name ILIKE :prefix) DESC,
+                 CASE p.place_type WHEN 'city' THEN 0 WHEN 'town' THEN 1 ELSE 2 END,
+                 similarity(lower(p.name), lower(:q)) DESC LIMIT :n
     """),
         {"q": q, "like": f"%{q}%", "prefix": f"{q}%", "n": limit},
     ).mappings()
@@ -68,7 +72,8 @@ def market_structure(db: Session, region_id: int | None, industry: str | None = 
         db.execute(
             text("""
         SELECT industry, count(*) AS n FROM businesses
-        WHERE status='active' AND (CAST(:rid AS int) IS NULL OR region_id = :rid)
+        WHERE status='active' AND (CAST(:rid AS int) IS NULL
+          OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:rid)))))
         GROUP BY industry ORDER BY n DESC
     """),
             {"rid": region_id},
@@ -80,7 +85,8 @@ def market_structure(db: Session, region_id: int | None, industry: str | None = 
         db.execute(
             text("""
         SELECT industry, category, count(*) AS n FROM businesses
-        WHERE status='active' AND (CAST(:rid AS int) IS NULL OR region_id = :rid)
+        WHERE status='active' AND (CAST(:rid AS int) IS NULL
+          OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:rid)))))
           AND (CAST(:ind AS text) IS NULL OR industry = :ind)
         GROUP BY industry, category ORDER BY n DESC
     """),
@@ -97,8 +103,9 @@ def market_structure(db: Session, region_id: int | None, industry: str | None = 
         JOIN LATERAL (SELECT b.id FROM businesses b WHERE b.status='active'
                       AND ST_DWithin(b.geog, ST_SetSRID(ST_MakePoint(p.longitude, p.latitude), 4326)::geography, 2500)
                       AND (CAST(:ind AS text) IS NULL OR b.industry = :ind)) b ON true
-        WHERE p.place_type IN ('town','city') AND (CAST(:rid AS int) IS NULL OR p.region_id = :rid)
-        GROUP BY p.name ORDER BY n DESC
+        WHERE p.place_type IN ('town','city') AND (CAST(:rid AS int) IS NULL
+          OR p.region_id = ANY(ARRAY(SELECT unnest(region_scope(:rid)))))
+        GROUP BY p.id, p.name ORDER BY n DESC LIMIT 50
     """),
             {"rid": region_id, "ind": industry},
         )
@@ -173,7 +180,7 @@ def competitors_for(db: Session, category: str, region_id: int | None, limit: in
         .where(
             Business.status == "active",
             Business.category.in_(cats),
-            (Business.region_id == region_id) if region_id else True,
+            in_region(Business.region_id, region_id) if region_id else True,
         )
         .order_by(Business.name)
         .limit(limit)

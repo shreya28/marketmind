@@ -136,6 +136,7 @@ class State(TypedDict, total=False):
     request: str
     intent: str
     category: str
+    chosen_region_id: int | None  # the study area picked in the app
     region_id: int
     region_name: str
     locations: list[dict]
@@ -284,8 +285,12 @@ def supervisor(state: State) -> State:
         return {"cursor": state["cursor"] + 1}
     t0 = time.perf_counter()
     with session_factory()() as db:
-        u = intent_mod.understand(db, state["request"])
-        region = db.scalar(select(Region).order_by(Region.id))
+        chosen = db.get(Region, state["chosen_region_id"]) if state.get("chosen_region_id") else None
+        chosen = chosen or db.scalar(select(Region).where(Region.kind == "state").order_by(Region.id))
+        u = intent_mod.understand(db, state["request"], chosen)
+        # A place or district named in the request wins over the area picked in the app.
+        named = next((loc["region_id"] for loc in u["locations"] if loc.get("region_id")), None)
+        region = (db.get(Region, named) if named else None) or chosen
         region_id, region_name = region.id, region.name
     category = u["category"] or ("supermarket" if u["intent"] == "feasibility" else "general_retail")
     plan = PLANS[u["intent"]]
@@ -847,12 +852,13 @@ def build_graph():
 _graph = None
 
 
-def run_agents(run_id: int, request: str, user_id: int | None) -> None:
+def run_agents(run_id: int, request: str, user_id: int | None, region_id: int | None = None) -> None:
     global _graph
     _graph = _graph or build_graph()
     try:
         _graph.invoke(
-            {"run_id": run_id, "request": request, "user_id": user_id, "seq": 0}, config={"recursion_limit": 60}
+            {"run_id": run_id, "request": request, "user_id": user_id, "chosen_region_id": region_id, "seq": 0},
+            config={"recursion_limit": 60},
         )
     except Exception as exc:
         log.exception("agent run %s failed", run_id)

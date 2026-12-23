@@ -94,7 +94,7 @@ def _directory_refs(db: Session) -> list[dict]:
 
 
 def _region(db: Session, region_id: int | None) -> Region:
-    r = db.get(Region, region_id) if region_id else db.scalar(select(Region).order_by(Region.id))
+    r = db.get(Region, region_id) if region_id else db.scalar(select(Region).order_by(Region.kind.desc(), Region.id))
     if not r:
         raise NotFound("Region not found.")
     return r

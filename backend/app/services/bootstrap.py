@@ -1,8 +1,11 @@
 """Idempotent start-up data: regions, pipeline definitions and the first admin account."""
 
+import json
 import logging
+from functools import lru_cache
+from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -13,36 +16,43 @@ from app.pipelines.base import sync_definitions
 
 log = logging.getLogger("app.bootstrap")
 
-# Rectangular approximation of Tenkasi district (Shenkottai, Courtallam, Tenkasi, Kadayanallur,
-# Puliyangudi, Sankarankovil, Sivagiri, Alangulam). A bounding box, not the official boundary: edges
-# include small slivers of neighbouring districts. Centre = Tenkasi town (OpenStreetMap place node).
-REGIONS = [
-    {
-        "slug": "tenkasi",
-        "name": "Tenkasi district",
-        "district": "Tenkasi",
-        "state": "Tamil Nadu",
-        "country": "India",
-        "center_lat": 8.9594,
-        "center_lon": 77.3152,
-        "bbox_south": 8.80,
-        "bbox_west": 77.15,
-        "bbox_north": 9.40,
-        "bbox_east": 77.62,
-        "notes": "Initial demonstration geography. Business data comes from OpenStreetMap.",
-    },
-]
+# Tamil Nadu and its 38 districts, built from OpenStreetMap by scripts/build_regions.py. Outlines are simplified.
+REGIONS_FILE = Path(__file__).resolve().parents[2] / "data" / "regions" / "tamil_nadu.json"
+STATE_SLUG = "tamil-nadu"
+
+
+@lru_cache
+def _region_data() -> dict:
+    return json.loads(REGIONS_FILE.read_text(encoding="utf-8"))
 
 
 def ensure_regions(db: Session) -> None:
-    for r in REGIONS:
-        region = db.scalar(select(Region).where(Region.slug == r["slug"]))
-        if not region:
-            db.add(Region(**r))
+    data = _region_data()
+    existing = {r.slug: r for r in db.scalars(select(Region))}
+
+    def upsert(row: dict, parent_id: int | None) -> Region:
+        region = existing.get(row["slug"])
+        fields = {k: v for k, v in row.items() if k != "boundary"} | {"parent_id": parent_id}
+        if region is None:
+            region = Region(**fields)
+            db.add(region)
         else:
-            for k, v in r.items():
-                setattr(region, k, v)
+            for k, v in fields.items():
+                if getattr(region, k) != v:
+                    setattr(region, k, v)
+        return region
+
+    state = upsert(data["state"], None)
     db.flush()
+    districts = [(upsert(d, state.id), d["boundary"]) for d in data["districts"]]
+    db.flush()
+    db.execute(
+        text("""
+        UPDATE regions SET boundary = ST_Multi(ST_GeomFromGeoJSON(:g))
+        WHERE id = :id AND (boundary IS NULL OR boundary <> ST_Multi(ST_GeomFromGeoJSON(:g)))
+    """),
+        [{"id": r.id, "g": json.dumps(g)} for r, g in districts],
+    )
 
 
 def ensure_admin(db: Session) -> None:

@@ -14,7 +14,7 @@ router = APIRouter(prefix="/dashboard", tags=["executive dashboard"])
 
 FILTER_SQL = """
     status='active'
-    AND (CAST(:region AS int) IS NULL OR region_id = :region)
+    AND (CAST(:region AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
     AND (CAST(:industry AS text) IS NULL OR industry = :industry)
     AND (CAST(:category AS text) IS NULL OR category = :category)
     AND (CAST(:verification AS text) IS NULL OR verification_status = :verification)
@@ -59,17 +59,19 @@ def overview(
         SELECT pl.name, count(b.id) AS value FROM places pl
         JOIN LATERAL (SELECT id FROM businesses WHERE {FILTER_SQL}
              AND ST_DWithin(geog, ST_SetSRID(ST_MakePoint(pl.longitude, pl.latitude),4326)::geography, 2500)) b ON true
-        WHERE pl.place_type IN ('town','city') AND (CAST(:region AS int) IS NULL OR pl.region_id = :region)
-        GROUP BY pl.name ORDER BY value DESC LIMIT 10""")
+        WHERE pl.place_type IN ('town','city')
+          AND (CAST(:region AS int) IS NULL OR pl.region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
+        GROUP BY pl.id, pl.name ORDER BY value DESC LIMIT 10""")
     comp_cats = geo.competitor_categories(opportunity_category)
     competitor_by_town = q(
         """
         SELECT pl.name, count(b.id) AS value FROM places pl
         JOIN LATERAL (SELECT id FROM businesses WHERE status='active' AND category = ANY(:cats)
-             AND (CAST(:region AS int) IS NULL OR region_id = :region)
+             AND (CAST(:region AS int) IS NULL OR region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
              AND ST_DWithin(geog, ST_SetSRID(ST_MakePoint(pl.longitude, pl.latitude),4326)::geography, 2500)) b ON true
-        WHERE pl.place_type IN ('town','city') AND (CAST(:region AS int) IS NULL OR pl.region_id = :region)
-        GROUP BY pl.name ORDER BY value DESC LIMIT 10""",
+        WHERE pl.place_type IN ('town','city')
+          AND (CAST(:region AS int) IS NULL OR pl.region_id = ANY(ARRAY(SELECT unnest(region_scope(:region)))))
+        GROUP BY pl.id, pl.name ORDER BY value DESC LIMIT 10""",
         cats=comp_cats,
     )
     counts = (
@@ -89,7 +91,7 @@ def overview(
         .mappings()
         .one()
     )
-    gaps = geo.coverage_gaps(db, region_id=region_id, category=opportunity_category) if region_id else []
+    gaps = geo.coverage_gaps(db, region_id=region_id, category=opportunity_category, limit=None) if region_id else []
     recent_added = q(
         f"SELECT id, name, category, locality, city, created_at, is_demo FROM businesses "
         f"WHERE {FILTER_SQL} ORDER BY created_at DESC, id DESC LIMIT 6"
@@ -107,11 +109,17 @@ def overview(
         FROM generate_series(current_date - 13, current_date, interval '1 day') d
         LEFT JOIN agent_runs r ON r.started_at::date = d::date GROUP BY 1 ORDER BY 1""")
     activity_trend = q("""
-        SELECT d::date AS day,
-               (SELECT count(*) FROM businesses WHERE created_at::date = d::date) AS businesses_added,
-               (SELECT count(*) FROM audit_logs WHERE created_at::date = d::date) AS changes,
-               (SELECT count(*) FROM reports WHERE created_at::date = d::date) AS reports
-        FROM generate_series(current_date - 29, current_date, interval '1 day') d ORDER BY 1""")
+        WITH b AS (SELECT created_at::date AS day, count(*) AS n FROM businesses
+                   WHERE created_at >= current_date - 29 GROUP BY 1),
+             a AS (SELECT created_at::date AS day, count(*) AS n FROM audit_logs
+                   WHERE created_at >= current_date - 29 GROUP BY 1),
+             r AS (SELECT created_at::date AS day, count(*) AS n FROM reports
+                   WHERE created_at >= current_date - 29 GROUP BY 1)
+        SELECT d::date AS day, coalesce(b.n, 0) AS businesses_added, coalesce(a.n, 0) AS changes,
+               coalesce(r.n, 0) AS reports
+        FROM generate_series(current_date - 29, current_date, interval '1 day') d
+        LEFT JOIN b ON b.day = d::date LEFT JOIN a ON a.day = d::date LEFT JOIN r ON r.day = d::date
+        ORDER BY 1""")
     timeline = q("""
         SELECT a.id, a.action, a.summary, a.created_at, u.full_name AS actor FROM audit_logs a
         LEFT JOIN users u ON u.id = a.user_id ORDER BY a.created_at DESC LIMIT 12""")
