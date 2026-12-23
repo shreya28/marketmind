@@ -14,15 +14,15 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input, NativeSelect } from "@/components/ui/form";
 import { Skeleton, Tooltip } from "@/components/ui/misc";
 import { ErrorState } from "@/components/ui/states";
-import { useRegion, useTaxonomy } from "@/hooks/use-region";
+import { setRegion, useRegion, useRegions, useTaxonomy } from "@/hooks/use-region";
 import { api } from "@/lib/api";
 import { useScoutCommands } from "@/components/scout/bus";
 import { num } from "@/lib/format";
-import type { Indicator, LocationAnalysis, MapPoint } from "@/lib/types";
+import type { Indicator, LocationAnalysis, MapPoint, Region } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { AnalysisPanel } from "./_components/analysis-panel";
-import type { Cluster, GapCell, LayerMode, MapHandle } from "./_components/geo-map";
+import type { Cluster, DistrictShapes, GapCell, LayerMode, MapDot, MapHandle } from "./_components/geo-map";
 import { CONTOUR_GRIDS, contourHint, type ContourGrid } from "./_components/contour-grids";
 
 const GeoMap = dynamic(() => import("./_components/geo-map").then((m) => m.GeoMap), {
@@ -34,16 +34,25 @@ const MODES: { key: LayerMode; label: string; hint: string }[] = [
   { key: "contours", label: "Contours", hint: contourHint(CONTOUR_GRIDS.district) },
   { key: "points", label: "Businesses", hint: "Every mapped business, coloured by industry." },
   { key: "heat", label: "Heat", hint: "Smoothed concentration of businesses." },
-  { key: "hex", label: "Hexagons", hint: "Counts in 450 m hexagons; extruded in 3D." },
+  { key: "hex", label: "Hexagons", hint: "Counts in hexagons, 450 m wide for a district and 4 km for the state; extruded in 3D." },
   { key: "gaps", label: "Gaps", hint: "1 km cells with 5+ businesses but none of the chosen type." },
   { key: "clusters", label: "Clusters", hint: "Groups of at least 5 businesses within 300 m of each other (DBSCAN)." },
 ];
+
+/** A whole state is drawn from compact rows (position and industry only); a district from full records. */
+async function loadPoints(region: Region, industry: string): Promise<{ count: number; points: MapDot[] }> {
+  if (region.kind === "district") return api.get<{ count: number; points: MapPoint[] }>("/geo/points", { region_id: region.id, industry });
+  const d = await api.get<{ count: number; industries: string[]; rows: [number, number, number, number][] }>("/geo/points/compact", { region_id: region.id, industry });
+  return { count: d.count, points: d.rows.map(([id, latitude, longitude, i]) => ({ id, latitude, longitude, industry: d.industries[i] })) };
+}
 
 const RINGS = [500, 1000, 2000];
 
 export default function GeoPage() {
   const region = useRegion();
+  const { data: regions } = useRegions();
   const { data: tax } = useTaxonomy();
+  const districts = useQuery({ queryKey: ["region-boundaries"], queryFn: () => api.get<DistrictShapes>("/regions/boundaries"), staleTime: Infinity });
   const mapRef = React.useRef<MapHandle>(null);
   const frame = React.useRef<HTMLDivElement>(null);
   const [mode, setMode] = React.useState<LayerMode>("contours");
@@ -79,7 +88,7 @@ export default function GeoPage() {
   const points = useQuery({
     queryKey: ["geo-points", region?.id, industry],
     enabled: !!region,
-    queryFn: () => api.get<{ count: number; points: MapPoint[]; attribution: string }>("/geo/points", { region_id: region!.id, industry }),
+    queryFn: () => loadPoints(region!, industry),
   });
   const gaps = useQuery({
     queryKey: ["geo-gaps", region?.id, target],
@@ -94,7 +103,7 @@ export default function GeoPage() {
   const places = useQuery({
     queryKey: ["places", search],
     enabled: search.trim().length >= 2,
-    queryFn: () => api.get<{ results: { name: string; place_type: string; latitude: number; longitude: number }[] }>("/geo/places/search", { q: search.trim() }),
+    queryFn: () => api.get<{ results: { region_name: string | null; name: string; place_type: string; latitude: number; longitude: number }[] }>("/geo/places/search", { q: search.trim() }),
   });
   const analysis = useMutation({
     mutationFn: (p: { lat: number; lon: number }) => api.post<LocationAnalysis>("/geo/location-analysis", { ...p, category: target, radii_m: RINGS }),
@@ -117,20 +126,29 @@ export default function GeoPage() {
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [points.data]);
 
+  // A site or pins from one district make no sense on another's map.
+  const regionId = region?.id;
+  const [shownRegion, setShownRegion] = React.useState(regionId);
+  if (shownRegion !== regionId) {
+    setShownRegion(regionId);
+    setSite(null);
+    setPins([]);
+  }
+  const resetAnalysis = analysis.reset;
+  React.useEffect(() => resetAnalysis(), [regionId, resetAnalysis]);
+
   function pick(lat: number, lon: number) {
     setSite({ lat, lon });
     setPicking(false);
     analysis.mutate({ lat, lon });
   }
 
-  const center: [number, number] = region ? [region.center_lon, region.center_lat] : [77.3152, 8.9594];
-
   return (
     <>
       <PageHeader
         title="Geographic intelligence"
         description="Where businesses are, where they cluster and where a category is missing. Click “Analyse a site” and then a point on the map to size up a location."
-        meta={points.data && <Badge tone="outline">{num(points.data.count)} businesses mapped</Badge>}
+        meta={!points.isError && <Badge tone="outline" role="status">{points.data ? `${num(points.data.count)} businesses mapped` : "Loading businesses…"}</Badge>}
       />
       {points.isError && <ErrorState error={points.error} onRetry={() => points.refetch()} className="mb-4" />}
 
@@ -138,7 +156,9 @@ export default function GeoPage() {
         {region && (
           <GeoMap
             ref={mapRef}
-            center={center}
+            region={region}
+            districts={districts.data}
+            onSelectDistrict={(id) => { const d = regions?.find((r) => r.id === id); if (d) setRegion(d.slug); }}
             points={points.data?.points ?? []}
             mode={mode}
             threeD={threeD}
@@ -174,10 +194,10 @@ export default function GeoPage() {
               <ul className="absolute inset-x-0 top-10 z-20 max-h-60 overflow-y-auto rounded-[10px] border border-line bg-surface py-1 shadow-lg">
                 {places.data.results.length === 0 && <li className="px-3 py-2 text-[15px] text-muted">No place by that name in the gazetteer.</li>}
                 {places.data.results.map((p) => (
-                  <li key={`${p.name}-${p.latitude}`}>
+                  <li key={`${p.name}-${p.latitude}-${p.longitude}`}>
                     <button className="flex w-full cursor-pointer items-center justify-between px-3 py-1.5 text-left text-[15px] hover:bg-sunken"
                       onClick={() => { mapRef.current?.flyTo(p.longitude, p.latitude, 14); setSearch(""); }}>
-                      <span className="text-ink">{p.name}</span><span className="text-[14px] capitalize text-muted">{p.place_type}</span>
+                      <span className="text-ink">{p.name}</span><span className="text-[14px] text-muted"><span className="capitalize">{p.place_type}</span>{p.region_name && `, ${p.region_name}`}</span>
                     </button>
                   </li>
                 ))}
@@ -217,6 +237,13 @@ export default function GeoPage() {
           </div>
         </div>
 
+        {region?.kind === "state" && (
+          <p className="pointer-events-none absolute top-14 right-14 z-10 hidden rounded-[10px] border border-line bg-surface/95 px-3 py-1.5 text-[14.5px] text-ink-2 shadow-md md:block">Click a district to study it</p>
+        )}
+        {region?.kind === "district" && regions?.[0]?.kind === "state" && (
+          <Button variant="secondary" size="sm" className="absolute top-14 right-14 z-10 bg-surface/95 shadow-md" onClick={() => setRegion(regions[0].slug)}>Show all {regions[0].name}</Button>
+        )}
+
         {/* View controls */}
         <div className="absolute top-3 right-14 z-10 flex gap-1.5">
           <div className="flex rounded-[10px] border border-line bg-surface/95 p-0.5 shadow-md backdrop-blur" role="group" aria-label="Map view">
@@ -241,7 +268,7 @@ export default function GeoPage() {
             <ul className="flex flex-wrap gap-x-3 gap-y-1">
               {industriesShown.slice(0, 9).map(([ind, n]) => (
                 <li key={ind} className="flex items-center gap-1.5 text-[13.5px] text-ink-2">
-                  <span className="size-2.5 rounded-full" style={{ background: rgb(INDUSTRY_COLOURS[ind] ?? [128, 134, 144]) }} />{ind}<span className="text-muted">{n}</span>
+                  <span className="size-2.5 rounded-full" style={{ background: rgb(INDUSTRY_COLOURS[ind] ?? [128, 134, 144]) }} />{ind}<span className="text-muted">{num(n)}</span>
                 </li>
               ))}
             </ul>

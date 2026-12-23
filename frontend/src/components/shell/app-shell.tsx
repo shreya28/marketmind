@@ -8,10 +8,9 @@ import { useTheme } from "next-themes";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton, Tooltip } from "@/components/ui/misc";
-import { useCan, useLogout, useMe } from "@/hooks/use-auth";
-import { useRegion } from "@/hooks/use-region";
+import { ErrorState } from "@/components/ui/states";
+import { isSignedOut, useCan, useLogout, useMe } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { Scout } from "@/components/scout/scout";
 import { setPrefs as setScoutPrefs, useScoutPrefs } from "@/components/scout/prefs";
@@ -19,6 +18,7 @@ import { requestTour } from "@/components/scout/bus";
 
 import { Logo } from "./logo";
 import { NAV } from "./nav";
+import { RegionPicker } from "./region-picker";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -125,8 +125,7 @@ function UserMenu() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { data: me, isLoading, isError } = useMe();
-  const region = useRegion();
+  const { data: me, error, refetch } = useMe();
   const router = useRouter();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = React.useState(
@@ -137,8 +136,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     // Keep the query string so deep links (?id=, map points) survive signing in.
-    if (isError) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
-  }, [isError, router, pathname]);
+    if (isSignedOut(error)) router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
+  }, [error, router, pathname]);
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -147,7 +146,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   };
 
-  if (isLoading || !me) {
+  if (!me && error && !isSignedOut(error)) {
+    return (
+      <div className="grid min-h-screen place-items-center p-6">
+        <ErrorState error={error} onRetry={() => refetch()} />
+      </div>
+    );
+  }
+  if (!me) {
     return (
       <div className="grid min-h-screen place-items-center">
         <Logo className="size-10 animate-pulse" />
@@ -197,9 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}><Menu /></Button>
           <div className="flex min-w-0 items-center gap-2 text-[15px]">
             <span className="hidden text-muted sm:inline">Study area</span>
-            {region ? (
-              <Badge tone="outline" className="max-w-[60vw] truncate">{region.name}, {region.state}</Badge>
-            ) : <Skeleton className="h-5 w-40" />}
+            <RegionPicker />
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <Tooltip content="Scout walks you through every page and explains each panel">

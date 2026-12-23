@@ -13,7 +13,7 @@ import type { MLModel } from "@/lib/types";
 import { algorithmLabel } from "./types";
 
 export function ModelRegistry({
-  models, loading, error, onRetry, selectedId, onSelect, action,
+  models, loading, error, onRetry, selectedId, onSelect, areaName, action,
 }: {
   models: MLModel[] | undefined;
   loading: boolean;
@@ -21,6 +21,7 @@ export function ModelRegistry({
   onRetry: () => void;
   selectedId: number | null;
   onSelect: (id: number) => void;
+  areaName?: string;
   action?: React.ReactNode;
 }) {
   const columns = React.useMemo<Column<MLModel>[]>(
@@ -52,7 +53,7 @@ export function ModelRegistry({
     <Card>
       <CardHeader
         title="Model registry"
-        description="Every trained version is kept. Only the active version is used for predictions."
+        description={`Models trained for ${areaName ?? "this study area"}. Every version is kept, and only the active one is used for predictions.`}
         action={action}
       />
       {error ? (
@@ -69,7 +70,7 @@ export function ModelRegistry({
             caption="Trained model versions"
             dense
             empty={
-              <EmptyState icon={Boxes} title="No models trained yet">
+              <EmptyState icon={Boxes} title={`No model trained for ${areaName ?? "this study area"} yet`}>
                 Train the commercial activity model to estimate how many retail and food businesses each grid cell
                 would be expected to have. Analysts can start training from this page.
               </EmptyState>

@@ -98,7 +98,7 @@ export function BusinessFormDialog({
   });
 
   const point = f.latitude && f.longitude && !isNaN(+f.latitude) && !isNaN(+f.longitude) ? { lat: +f.latitude, lon: +f.longitude } : null;
-  const center: [number, number] = region ? [region.center_lon, region.center_lat] : [77.3152, 8.9594];
+  const center: [number, number] = region ? [region.center_lon, region.center_lat] : [78.6569, 11.1271];
   const valid = f.name.trim().length >= 2 && f.category && point;
 
   return (

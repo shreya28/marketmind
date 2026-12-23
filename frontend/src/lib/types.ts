@@ -23,6 +23,7 @@ export interface Source {
 export interface Region {
   id: number; slug: string; name: string; district: string | null; state: string; country: string;
   center_lat: number; center_lon: number; bbox_south: number; bbox_west: number; bbox_north: number; bbox_east: number;
+  kind: "state" | "district"; parent_id: number | null; businesses: number;
 }
 
 export interface Category { key: string; industry: string; label: string }

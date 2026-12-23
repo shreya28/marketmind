@@ -10,26 +10,29 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Field, Textarea } from "@/components/ui/form";
 import { Notice } from "@/components/ui/states";
 import { useCan } from "@/hooks/use-auth";
+import { useRegion } from "@/hooks/use-region";
 import { api, errorMessage, fieldErrors } from "@/lib/api";
 
-/** Example requests. Phrased as questions or tasks; none of them asserts a fact about the market. */
-const EXAMPLES = [
-  "Is a supermarket viable near Tenkasi bus stand with ₹25 lakh investment?",
-  "Who are the competitors for a pharmacy in Tenkasi town?",
-  "Prepare a SWOT for opening a restaurant in Tenkasi",
-  "Summarise the market structure of Tenkasi district",
+/** Example requests for the chosen area. Phrased as questions or tasks; none of them asserts a fact about the market. */
+const examples = (place: string, area: string) => [
+  `Is a supermarket viable in ${place} with ₹25 lakh investment?`,
+  `Who are the competitors for a pharmacy in ${place}?`,
+  `Prepare a SWOT for opening a restaurant in ${place}`,
+  `Summarise the market structure of ${area}`,
   "What do the uploaded documents say about customer spending?",
   "Check database health and look for duplicate records",
 ];
 
 export function Composer({ onStarted }: { onStarted: (id: number) => void }) {
   const can = useCan();
+  const region = useRegion();
+  const place = region?.district ?? "Madurai"; // with the whole state chosen, an example still needs a place
   const qc = useQueryClient();
   const [request, setRequest] = React.useState("");
   const ref = React.useRef<HTMLTextAreaElement>(null);
 
   const start = useMutation({
-    mutationFn: (text: string) => api.post<{ id: number; status: string }>("/agents/runs", { request: text }),
+    mutationFn: (text: string) => api.post<{ id: number; status: string }>("/agents/runs", { request: text, region_id: region?.id }),
     onSuccess: (r) => {
       toast.success("Analysis started");
       setRequest("");
@@ -85,7 +88,7 @@ export function Composer({ onStarted }: { onStarted: (id: number) => void }) {
           <div>
             <p className="mb-1.5 text-[14.5px] text-muted">Try an example</p>
             <div className="flex flex-wrap gap-1.5">
-              {EXAMPLES.map((ex) => (
+              {examples(place, region?.name ?? place).map((ex) => (
                 <button
                   key={ex}
                   type="button"

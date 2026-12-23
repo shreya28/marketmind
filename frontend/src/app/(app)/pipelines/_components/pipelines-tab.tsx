@@ -164,7 +164,7 @@ export function PipelinesTab() {
         title="Run the OpenStreetMap import?"
         confirmLabel={live ? "Fetch and import" : "Import from snapshot"}
         loading={run.isPending}
-        onConfirm={() => run.mutate({ key: OSM_KEY, params: { region: region?.slug ?? "tenkasi", live } })}
+        onConfirm={() => run.mutate({ key: OSM_KEY, params: { region: region?.slug ?? "tamil-nadu", live } })}
         description={
           <div className="space-y-3">
             <p>

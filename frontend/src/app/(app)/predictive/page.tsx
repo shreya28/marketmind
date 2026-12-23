@@ -29,7 +29,11 @@ export default function PredictiveAnalyticsPage() {
   const [selectedId, setSelectedId] = React.useState<number | null>(null);
   const [trainError, setTrainError] = React.useState<{ message: string; insufficient: boolean } | null>(null);
 
-  const models = useQuery({ queryKey: ["ml-models"], queryFn: () => api.get<MLModel[]>("/ml/models") });
+  const models = useQuery({
+    queryKey: ["ml-models", region?.id],
+    enabled: !!region,
+    queryFn: () => api.get<MLModel[]>("/ml/models", { region_id: region!.id }),
+  });
   const dataset = useQuery({
     queryKey: ["ml-activity-dataset", region?.id],
     enabled: !!region,
@@ -107,6 +111,7 @@ export default function PredictiveAnalyticsPage() {
             loading={models.isLoading}
             error={models.isError ? models.error : null}
             onRetry={() => models.refetch()}
+            areaName={region?.name}
             selectedId={selected?.id ?? null}
             onSelect={setSelectedId}
             action={
