@@ -111,11 +111,14 @@ test.describe("narrow screens", () => {
   test.use({ viewport: { width: 360, height: 800 }, isMobile: false, hasTouch: false });
 
   test("no page scrolls sideways at 360 px", async ({ page }) => {
+    test.setTimeout(240_000);
     const paths = ["/", "/directory", "/geo", "/competitors", "/feasibility", "/predictive", "/pipelines", "/admin", "/assistant"];
     const wide: string[] = [];
     for (const path of paths) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+      // Measure with the data on screen: a page that is still loading is never too wide. Map tiles may keep going.
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(1000);
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (extra > 0) wide.push(`${path} +${extra}px`);
